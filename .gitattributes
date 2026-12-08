@@ -1,0 +1,29 @@
+# Text files: normalise line endings
+* text=auto
+
+# KiCad / scripts: text, diffable
+*.kicad_pcb text
+*.kicad_sch text
+*.kicad_sym text
+*.kicad_mod text
+*.kicad_pro text
+*.kicad_dru text
+*.gbr text
+*.gbrjob text
+*.drl text
+*.py text eol=lf
+
+# Binary / large files -> Git LFS
+*.step filter=lfs diff=lfs merge=lfs -text
+*.stp filter=lfs diff=lfs merge=lfs -text
+*.STEP filter=lfs diff=lfs merge=lfs -text
+*.stl filter=lfs diff=lfs merge=lfs -text
+*.3mf filter=lfs diff=lfs merge=lfs -text
+*.wrl filter=lfs diff=lfs merge=lfs -text
+*.glb filter=lfs diff=lfs merge=lfs -text
+*.FCStd filter=lfs diff=lfs merge=lfs -text
+*.zip filter=lfs diff=lfs merge=lfs -text
+*.pdf filter=lfs diff=lfs merge=lfs -text
+*.png filter=lfs diff=lfs merge=lfs -text
+*.jpg filter=lfs diff=lfs merge=lfs -text
+*.jpeg filter=lfs diff=lfs merge=lfs -text

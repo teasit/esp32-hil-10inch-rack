@@ -1,0 +1,4 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "Espressif_DevKits")(type "KiCad")(uri "${KIPRJMOD}/libs/Espressif_DevKits.kicad_sym")(options "")(descr "Espressif DevKit symbols (from espressif/kicad-libraries)"))
+)

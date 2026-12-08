@@ -1,0 +1,5 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "Espressif_DevKits")(type "KiCad")(uri "${KIPRJMOD}/libs/Espressif_DevKits.pretty")(options "")(descr "Espressif DevKit footprints (from espressif/kicad-libraries) with 3D models"))
+	(lib (name "HIL_Rack")(type "KiCad")(uri "${KIPRJMOD}/libs/HIL_Rack.pretty")(options "")(descr "Project footprints: DevKit carriers, light guide slots"))
+)
