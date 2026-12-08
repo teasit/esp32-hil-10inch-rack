@@ -1,0 +1,76 @@
+# One rack slot of the HIL bench main board. Included 4× from hil-bench.yaml with
+# vars: n (slot number), hb_pin, aux_pin, en_pin, boot_pin.
+#
+# HB  : DevKit heartbeat, 1 k series + 100 k pull-down on the main board.
+#       Counted in hardware (PCNT; the S3 has exactly 4 units), both edges.
+# AUX : spare DevKit GPIO through 1 k (here: plain input).
+# EN / BOOT: through 1 k to the DevKit's EN / boot strapping pin. Open drain,
+#       "on" = pulled low, "off" = released. Never drive them high: the DevKit's
+#       own USB auto-reset circuit pulls the same nets.
+
+sensor:
+  - platform: pulse_counter
+    id: slot${n}_hb_rate
+    name: "Slot ${n} heartbeat"
+    pin: ${hb_pin}
+    count_mode:
+      rising_edge: INCREMENT
+      falling_edge: INCREMENT
+    update_interval: 3s            # > 3 s without an edge = offline (README protocol)
+    unit_of_measurement: "Hz"
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.0166667        # edges per minute -> toggles per second
+
+text_sensor:
+  - platform: template
+    id: slot${n}_state
+    name: "Slot ${n} state"
+    update_interval: 3s
+    lambda: |-
+      const float f = id(slot${n}_hb_rate).state;
+      if (std::isnan(f) || f < 0.3f) return {"offline"};
+      if (f < 3.0f)  return {"idle"};      // ~1 Hz
+      if (f < 12.0f) return {"running"};   // ~5 Hz
+      return {"error"};                    // ~20 Hz
+
+binary_sensor:
+  - platform: gpio
+    id: slot${n}_aux
+    name: "Slot ${n} AUX"
+    pin: ${aux_pin}
+
+output:
+  - platform: gpio
+    id: slot${n}_en
+    pin:
+      number: ${en_pin}
+      mode:
+        output: true
+        open_drain: true
+      inverted: true
+  - platform: gpio
+    id: slot${n}_boot
+    pin:
+      number: ${boot_pin}
+      mode:
+        output: true
+        open_drain: true
+      inverted: true
+
+button:
+  - platform: template
+    name: "Slot ${n} reset"
+    on_press:
+      - output.turn_on: slot${n}_en
+      - delay: 100ms
+      - output.turn_off: slot${n}_en
+  - platform: template
+    name: "Slot ${n} download mode"
+    on_press:
+      - output.turn_on: slot${n}_boot
+      - output.turn_on: slot${n}_en
+      - delay: 100ms
+      - output.turn_off: slot${n}_en
+      - delay: 300ms
+      - output.turn_off: slot${n}_boot

@@ -1,0 +1,112 @@
+# ESPHome config for the HIL bench MCU (U1, ESP32-S3-WROOM-1-N8 on the main board).
+# GPIO map: README.md -> "Main board". Status: draft. Compiles with ESPHome
+# 2026.11.2 (ESP-IDF 5.5.6, 22 % flash), not flashed on hardware yet.
+#
+# First flash over the main board's USB-C (native USB of the S3):
+#   esphome run hil-bench.yaml --device /dev/ttyACM0
+# (hold BOOT, tap EN if the port does not show up). Afterwards OTA.
+
+substitutions:
+  name: hil-bench
+
+esphome:
+  name: ${name}
+  friendly_name: HIL bench
+  on_boot:
+    priority: -100
+    then:
+      - light.turn_on:
+          id: slot_leds
+          brightness: 30%          # also keeps the 5 V budget small (see README)
+          effect: "Slot status"
+
+esp32:
+  variant: esp32s3
+  flash_size: 8MB
+  framework:
+    type: esp-idf
+
+logger:
+  hardware_uart: USB_SERIAL_JTAG   # log over the USB-C port
+
+api:
+  encryption:
+    key: !secret api_key
+
+ota:
+  - platform: esphome
+    encryption:
+      key: !secret ota_key
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  output_power: 8.5dB              # the bench shares 2.4 GHz with the DUTs' Wi-Fi tests
+
+web_server:                        # REST for the coordinator, e.g.
+  port: 80                         #   POST /button/slot_1_reset/press
+  version: 3
+
+debug:
+
+i2c:                               # expansion header J7 (4.7 k pull-ups on board)
+  sda: GPIO1
+  scl: GPIO2
+  scan: true
+
+packages:
+  slot1: !include { file: slot.yaml, vars: { n: "1", hb_pin: GPIO4, aux_pin: GPIO15, en_pin: GPIO8,  boot_pin: GPIO12 } }
+  slot2: !include { file: slot.yaml, vars: { n: "2", hb_pin: GPIO5, aux_pin: GPIO16, en_pin: GPIO9,  boot_pin: GPIO13 } }
+  slot3: !include { file: slot.yaml, vars: { n: "3", hb_pin: GPIO6, aux_pin: GPIO17, en_pin: GPIO10, boot_pin: GPIO14 } }
+  slot4: !include { file: slot.yaml, vars: { n: "4", hb_pin: GPIO7, aux_pin: GPIO18, en_pin: GPIO11, boot_pin: GPIO21 } }
+
+light:
+  - platform: esp32_rmt_led_strip
+    id: slot_leds
+    name: "Slot LEDs"
+    pin: GPIO38                    # via 74AHCT1G125 to the WS2812B chain, LED1 = slot 1
+    num_leds: 4
+    chipset: WS2812
+    channel_colors: GRB
+    restore_mode: ALWAYS_ON
+    effects:
+      - addressable_lambda:
+          name: "Slot status"
+          update_interval: 100ms
+          lambda: |-
+            const std::string s[4] = {id(slot1_state).state, id(slot2_state).state,
+                                      id(slot3_state).state, id(slot4_state).state};
+            const bool blink = (millis() / 250) % 2;
+            for (int i = 0; i < 4; i++) {
+              Color c(255, 0, 0);                                   // offline: red
+              if (s[i] == "idle") c = Color(0, 255, 0);             // green
+              else if (s[i] == "running") c = blink ? Color(0, 255, 0) : Color::BLACK;
+              else if (s[i] == "error") c = blink ? Color(255, 0, 0) : Color::BLACK;
+              it[i] = c;
+            }
+
+sensor:
+  - platform: wifi_signal
+    name: "Bench Wi-Fi signal"
+    update_interval: 60s
+  - platform: uptime
+    name: "Bench uptime"
+  - platform: internal_temperature
+    name: "Bench chip temperature"
+  # Expansion examples (J7):
+  # - platform: ina226             # shunt in the hub's 5 V input -> total rack current
+  #   address: 0x40
+  #   shunt_resistance: 0.01 ohm
+  #   current: { name: "Rack 5 V current" }
+  #   bus_voltage: { name: "Rack 5 V voltage" }
+  # - platform: sht4x
+  #   temperature: { name: "Rack temperature" }
+
+text_sensor:
+  - platform: debug
+    reset_reason:
+      name: "Bench reset reason"
+
+binary_sensor:
+  - platform: status
+    name: "Bench status"

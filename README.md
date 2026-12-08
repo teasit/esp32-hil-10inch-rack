@@ -97,13 +97,35 @@ New DevKit type: add it to `libs/tools/gen_hil_footprints.py` (geometry + labels
 Strapping pins IO0 (BOOT button), IO3, IO45, IO46 and the octal-PSRAM pins IO35–37 are unused
 (IO35–37 stay free so an N8R8 module also works).
 
-### Status LED protocol (bench firmware not part of this repo yet)
+### Status LED protocol (implemented in `firmware/bench-esphome/`, draft)
 | DevKit heartbeat on HB | LED |
 |---|---|
 | toggling ~1 Hz | green (online, idle) |
 | toggling ~5 Hz | green blinking (test running) |
 | toggling ~20 Hz | red blinking (error) |
 | no edge for > 3 s / not powered / slot empty | red (offline) |
+
+### Power budget (UGREEN hub, 5 V / 2 A max)
+Estimates from Espressif datasheet currents, not measured:
+
+| Load on the hub | Typical | Peak (ms) |
+|---|---|---|
+| 4 × DevKit, Wi-Fi tests running | ≈ 0.5 A | 1.4–2.0 A |
+| USB-UART bridges, power LEDs | ≈ 0.08 A | ≈ 0.08 A |
+| Bench ESP32-S3, Wi-Fi on | ≈ 0.1 A | ≈ 0.35 A |
+| 4 × WS2812B at 30 % | ≈ 0.03 A | ≈ 0.08 A |
+| **Total** | **≈ 0.7 A** | **1.9–2.5 A** |
+
+Fits for normal operation. Keep coincident peaks under 2 A: plug the bench USB-C into an N100 port
+(the diode-OR then feeds the main board from there), cap the LEDs (30 % in the ESPHome config),
+release EN of several slots ~300 ms apart, and measure (INA226 on J7, or a USB meter; brownouts show
+as reset reason). Only if brownouts appear: own 5 V supply / per-slot power path (L2).
+
+### Bench firmware (ESPHome)
+`firmware/bench-esphome/hil-bench.yaml` + `slot.yaml` (one slot template, included 4×): heartbeat
+rate per slot (hardware pulse counter) → slot state → LED effect, reset / download-mode buttons per
+slot (open-drain EN/BOOT), bench health, I²C on J7. First flash over the main-board USB-C, then OTA.
+The coordinator can use the same entities via REST (`web_server`) or the native API (aioesphomeapi).
 
 ## Mechanics (FreeCAD)
 Coordinates: X across (front view, left = 0), Y into the rack, Z up, panel bottom Z = 0.

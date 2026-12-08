@@ -103,9 +103,11 @@ ESP32 HIL test bench: 10" rack, **1U**, **4 slots**. Design overview, BOM and pr
   `pdftotext -bbox` on PCB-layout PDFs gives pad positions).
 
 ## Open items / decisions not made yet
-- Bench firmware for the ESP32-S3 (ESPHome yaml or ESP-IDF: heartbeat rate → LED state, EN/BOOT
-  control per slot, HA entities) does not exist yet. GPIO map: README → Main board.
-- UGREEN device: only dims known (102×30×10, ports on a long thin face, cable exits left). Port count
+- Bench firmware: ESPHome draft in `firmware/bench-esphome/` (compiles with ESPHome 2026.11.2, never
+  flashed). Heartbeat thresholds and who owns EN/BOOT (coordinator vs HA) are still open.
+  ESPHome is not installed system-wide; a venv with `uv pip install esphome` (Python 3.13) works.
+- UGREEN hub: 5 V / 2 A max (user info; assumed total for all ports). Budget estimate in README → Power.
+  Only dims known (102×30×10, ports on a long thin face, cable exits left). Port count
   (4) and port type in the dummy are guesses.
 - Rack rail opening assumed 222 mm (tray 218 mm wide).
 - Old Nov-2026 gerbers in `kicad/` and `freecad/rack_cover_2u.*` are obsolete leftovers (user decides).
