@@ -16,6 +16,7 @@ Keep the numbers below in sync with place_boards.py.
 PANEL_W = 254.0
 PANEL_H = 43.65           # 1U = 44.45 mm minus 0.8 mm clearance
 PANEL_T = 4.0
+PANEL_R = 5.0             # corner radius of the front panel (front view)
 RACK_HOLE_SX = 236.5      # 10" rack hole spacing, centre-centre
 RACK_HOLE_SZ = 31.75      # outer holes of a 1U space (1.25 in)
 RACK_HOLE_D = 6.4         # M6 clearance
@@ -38,7 +39,7 @@ MAIN_X1 = MAIN_X0 + MAIN_W                # 234.0
 MAIN_Y0 = PANEL_T + 2.0                   # 6.0   (2 mm gap to the panel)
 MAIN_Z0 = FLOOR_T + 4.0                   # 7.0   PCB bottom (4 mm bosses: room for low M3 screw heads, max 2.5 mm)
 N_SLOTS = 4
-SLOT_PITCH = 53.5                         # 42 mm carriers + 11.5 mm gap (keep in sync with place_boards.py)
+SLOT_PITCH = 53.5                         # 47 mm carriers + 6.5 mm gap (keep in sync with place_boards.py)
 SLOT_CX_KICAD = [MAIN_W / 2 + (i - (N_SLOTS - 1) / 2) * SLOT_PITCH for i in range(N_SLOTS)]  # slot N..1
 GAP_X_KICAD = [(a + b) / 2 for a, b in zip(SLOT_CX_KICAD, SLOT_CX_KICAD[1:])]
 LED_Y_KICAD = 6.0

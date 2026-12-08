@@ -28,9 +28,12 @@ OUT = HERE / "export"
 # name: (x0, y0, x1, y1) region, STEP user origin (x, y)
 BOARDS = {
     "main_board": ((45, 45, 270, 150), (50.0, 50.0)),
-    "carrier_s3": ((48, 160, 97, 240), (60.0, 170.0)),   # origin = DevKit pin 1
-    "carrier_c6": ((108, 160, 157, 240), (120.0, 170.0)),
 }
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from carriers import CARRIERS  # noqa: E402
+for _c in CARRIERS:   # origin = carrier frame (S3/C6: DevKit pin 1)
+    _x, _y = _c["origin"]
+    BOARDS[_c["name"]] = ((_x - 14, _y - 10, _x + 37, _y + 70), (_x, _y))
 ANCHOR = {
     "footprint": r"\(at ([-\d.]+) ([-\d.]+)",
     "segment": r"\(start ([-\d.]+) ([-\d.]+)",

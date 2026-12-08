@@ -19,24 +19,58 @@ from pathlib import Path
 
 OUT = Path(__file__).resolve().parent.parent / "HIL_Rack.pretty"
 PITCH = 2.54
-ROW_DX = 22.86          # DevKit header row spacing (both S3 and C6 DevKitC-1)
 BRK_DX = 2 * PITCH      # breakout row offset from DevKit row (1 free pitch -> jumper housing clears DevKit PCB)
+LABEL_SIZE = 1.0        # breakout GPIO labels (mm text height)
+LABEL_DX = 2.0          # label distance from the pad centre: clears the socket body (+-1.27) and its silk
 SOCKET_H = 8.5          # female socket height (DevKit model Z offset)
 M3D_SOCK = "${KICAD10_3DMODEL_DIR}/Connector_PinSocket_2.54mm.3dshapes/PinSocket_1x%02d_P2.54mm_Vertical.step"
 M3D_DEVKIT = "${KIPRJMOD}/libs/3dmodels/Espressif_DevKits.3dshapes/%s.step"
 
-# Breakout silkscreen labels in pad order. Left row: pads 1..n (top->bottom).
-# Right row: pads 2n..n+1 (top->bottom).
+# Footprint origin = carrier frame origin (same for every carrier, so all carriers
+# share outline, mounting holes and board-to-board header). The DevKit is placed
+# with its pin 1 at (dx, dy): rows centred on x = 11.43, antenna towards -y.
+#   row  = header row spacing, n = pins per row
+#   outline = DevKit PCB outline relative to its pin 1 (F.Fab only)
+#   left/right = breakout silkscreen labels top->bottom (left row = pads 1..n,
+#                right row = pads 2n..n+1, Espressif numbering)
+# Sources: Espressif user guides / dimension drawings (docs.espressif.com, esp-dev-kits).
 BOARDS = {
     "ESP32-S3-DevKitC-1": dict(
-        model="ESP32-S3-DevKitC", n=22, outline=(-1.5, -7.01, 24.36, 62.80),
+        model="ESP32-S3-DevKitC", n=22, row=22.86, outline=(-1.5, -7.01, 24.36, 62.80),
         left="3V3 3V3 RST 4 5 6 7 15 16 17 18 8 3 46 9 10 11 12 13 14 5V GND".split(),
         right="GND TX RX 1 2 42 41 40 39 38 37 36 35 0 45 48 47 21 20 19 GND GND".split(),
     ),
     "ESP32-C6-DevKitC-1": dict(
-        model="ESP32-C6-DevKitC-1", n=16, outline=(-1.5, -7.95, 24.36, 50.70),
+        model="ESP32-C6-DevKitC-1", n=16, row=22.86, outline=(-1.5, -7.95, 24.36, 50.70),
         left="3V3 RST 4 5 6 7 0 1 8 10 11 2 3 5V GND NC".split(),
         right="GND TX RX 15 23 22 21 20 19 18 9 GND 13 12 GND NC".split(),
+    ),
+    # also fits ESP8684-DevKitM-1 (same header layout; only right pin 14 differs: GPIO19 vs GND)
+    "ESP32-C3-DevKitM-1": dict(
+        model="ESP32-C3-DevKitM-1", n=15, row=22.86, outline=(-1.27, -2.06, 24.13, 36.85),
+        left="GND 3V3 3V3 2 3 GND RST GND 0 1 10 GND 5V 5V GND".split(),
+        right="GND TX RX GND 9 8 GND 7 6 5 4 GND 18 19/G GND".split(),
+    ),
+    "ESP32-DevKitC": dict(
+        model="ESP32-DevKitC", n=19, row=25.4, dx=-1.27, outline=(-1.25, -6.6, 26.65, 47.8),
+        left="3V3 EN VP VN 34 35 32 33 25 26 27 14 12 GND 13 D2 D3 CMD 5V".split(),
+        right="GND 23 22 TX RX 21 GND 19 18 5 17 16 4 0 2 15 D1 D0 CLK".split(),
+    ),
+    # 0.7" rows; moved 2 pitches back so the M3 screw heads clear the sockets
+    "ESP32-PICO-DevKitM-2": dict(
+        model="ESP32-PICO-DevKitM-2", n=18, row=17.78, dx=2.54, dy=5.08, outline=(-1.27, -1.7, 19.05, 45.3),
+        left="GND VP VN 25 26 32 33 27 14 12 13 15 2 4 0 3V3 GND 5V".split(),
+        right="20 21 22 19 8 7 5 NC NC RX TX 35 34 38 37 EN GND 3V3".split(),
+    ),
+    "ESP32-H2-DevKitM-1": dict(
+        model="ESP32-H2-DevKitM-1", n=15, row=22.86, outline=(-1.27, -1.575, 24.13, 46.685),
+        left="3V3 RST 0 1 2 3 13 14 4 5 NC VBAT GND 5V GND".split(),
+        right="GND TX RX 10 11 25 12 8 22 GND 9 GND 27 26 GND".split(),
+    ),
+    "ESP8684-DevKitC-02": dict(
+        model="ESP8684-DevKitC-02", n=15, row=22.86, outline=(-1.27, -2.06, 24.13, 36.85),
+        left="GND 3V3 3V3 RST GND 4 5 6 7 GND 8 9 5V 5V GND".split(),
+        right="GND 0 1 2 3 GND 10 GND RX TX GND 18 NC GND GND".split(),
     ),
 }
 
@@ -76,42 +110,46 @@ def model(path, x=0.0, y=0.0, z=0.0):
 
 
 def carrier(name, b):
-    n = b["n"]
-    ylast = (n - 1) * PITCH
-    xl, xr = -BRK_DX, ROW_DX + BRK_DX
+    n, rdx = b["n"], b["row"]
+    dx, dy = b.get("dx", 0.0), b.get("dy", 0.0)
+    ls = b.get("label", LABEL_SIZE)
+    ylast = dy + (n - 1) * PITCH
+    xa, xb = dx, dx + rdx                 # DevKit rows
+    xl, xr = xa - BRK_DX, xb + BRK_DX     # breakout rows
+    cx = dx + rdx / 2
     s = (f'(footprint "DevKitCarrier_{name}"\n\t(version 20260206)\n\t(generator "gen_hil_footprints")\n'
          f'\t(layer "F.Cu")\n'
-         f'\t(descr "Female sockets for {name} (2x1x{n}, rows {ROW_DX} mm) plus 1:1 breakout sockets '
-         f'{BRK_DX} mm further out. Duplicate pad numbers = same net.")\n'
+         f'\t(descr "Female sockets for {name} (2x1x{n}, rows {rdx} mm) plus 1:1 breakout sockets '
+         f'{BRK_DX} mm further out. Duplicate pad numbers = same net. Origin = HIL carrier frame, '
+         f'DevKit pin 1 at ({dx}, {dy}).")\n'
          f'\t(tags "ESP32 DevKit socket breakout HIL")\n'
          f'\t(duplicate_pad_numbers_are_jumpers no)\n'
          f'\t(attr through_hole)\n')
-    s += text("Reference", "REF**", ROW_DX / 2, ylast + 3.5, "F.SilkS")
-    s += text("Value", f"DevKitCarrier_{name}", ROW_DX / 2, ylast / 2, "F.Fab", size=0.8, thick=0.12)
+    s += text("Reference", "REF**", cx, ylast + 3.5, "F.SilkS")
+    s += text("Value", f"DevKitCarrier_{name}", cx, (dy + ylast) / 2, "F.Fab", size=0.8, thick=0.12)
     # pads: DevKit rows and breakout rows share numbers
     for i in range(n):
-        y = i * PITCH
+        y = dy + i * PITCH
         left, right = str(i + 1), str(2 * n - i)
-        s += pad(left, 0, y) + pad(left, xl, y)
-        s += pad(right, ROW_DX, y) + pad(right, xr, y)
-        s += text("user", b["left"][i], xl - 1.15, y, "F.SilkS", size=0.8, thick=0.13, justify="right")
-        s += text("user", b["right"][i], xr + 1.15, y, "F.SilkS", size=0.8, thick=0.13, justify="left")
+        s += pad(left, xa, y) + pad(left, xl, y)
+        s += pad(right, xb, y) + pad(right, xr, y)
+        s += text("user", b["left"][i], xl - LABEL_DX, y, "F.SilkS", size=ls, thick=0.15, justify="right")
+        s += text("user", b["right"][i], xr + LABEL_DX, y, "F.SilkS", size=ls, thick=0.15, justify="left")
     # socket body outlines (silk) and courtyard
-    for x in (xl, 0, ROW_DX, xr):
-        s += rect(x - 1.33, -1.33, x + 1.33, ylast + 1.33, "F.SilkS")
-    s += line(xl - 1.6, -1.6, xl - 0.6, -1.6, "F.SilkS")  # pin-1 marks
-    s += line(-1.6, -1.6, -0.6, -1.6, "F.SilkS")
-    s += text("user", "DevKit", ROW_DX / 2, -2.6, "F.SilkS", size=0.8, thick=0.13)
-    s += text("user", "breakout", xl, -2.6, "F.SilkS", size=0.7, thick=0.12)
-    s += text("user", "breakout", xr, -2.6, "F.SilkS", size=0.7, thick=0.12)
-    s += text("user", "ANT ^", ROW_DX / 2, -4.2, "F.SilkS", size=0.8, thick=0.13)
+    for x in (xl, xa, xb, xr):
+        s += rect(x - 1.33, dy - 1.33, x + 1.33, ylast + 1.33, "F.SilkS")
+    s += line(xl - 1.6, dy - 1.6, xl - 0.6, dy - 1.6, "F.SilkS")  # pin-1 marks
+    s += line(xa - 1.6, dy - 1.6, xa - 0.6, dy - 1.6, "F.SilkS")
+    # (no texts above pin 1: that is the board edge for most carriers)
+    s += text("user", "breakout", xl, ylast + 2.6, "F.SilkS", size=0.8, thick=0.13)
+    s += text("user", "breakout", xr, ylast + 2.6, "F.SilkS", size=0.8, thick=0.13)
     x1, y1, x2, y2 = b["outline"]
-    s += rect(x1, y1, x2, y2, "F.Fab", 0.1)                       # DevKit PCB outline
-    s += rect(xl - 1.8, -1.8, xr + 1.8, ylast + 1.8, "F.CrtYd", 0.05)
-    s += text("user", "${REFERENCE}", ROW_DX / 2, ylast / 2 + 2, "F.Fab", size=1.0)
-    for x in (xl, 0, ROW_DX, xr):
-        s += model(M3D_SOCK % n, x, 0)
-    s += model(M3D_DEVKIT % b["model"], 0, 0, SOCKET_H)
+    s += rect(dx + x1, dy + y1, dx + x2, dy + y2, "F.Fab", 0.1)    # DevKit PCB outline
+    s += rect(xl - 1.8, dy - 1.8, xr + 1.8, ylast + 1.8, "F.CrtYd", 0.05)
+    s += text("user", "${REFERENCE}", cx, (dy + ylast) / 2 + 2, "F.Fab", size=1.0)
+    for x in (xl, xa, xb, xr):
+        s += model(M3D_SOCK % n, x, dy)
+    s += model(M3D_DEVKIT % b["model"], dx, dy, SOCKET_H)
     s += ")\n"
     return s
 

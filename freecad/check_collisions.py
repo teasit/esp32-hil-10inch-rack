@@ -35,10 +35,14 @@ def placed(path, base):
 
 pcb = {"main": placed(os.path.join(STEP, "main_board.step"), V(P.MAIN_X1, P.MAIN_Y0, P.MAIN_Z0))}
 zc = P.MAIN_Z0 + P.PCB_T + P.STANDOFF_H
-for n, name in enumerate(ns["SLOT_BOARDS"]):
-    cx = P.SLOT_CX_KICAD[P.N_SLOTS - 1 - n]
-    pcb[f"slot{n + 1}_{name}"] = placed(os.path.join(STEP, f"{name}.step"),
-                                        V(P.MAIN_X1 - cx + 11.43, P.MAIN_Y0 + 15.0, zc))
+# every carrier type in every slot (the assembly shows one per slot, all must fit)
+for name in ns["CARRIER_BOARDS"]:
+    shape = Part.read(os.path.join(STEP, f"{name}.step"))
+    for n in range(P.N_SLOTS):
+        cx = P.SLOT_CX_KICAD[P.N_SLOTS - 1 - n]
+        sh = shape.copy()
+        sh.Placement = App.Placement(V(P.MAIN_X1 - cx + 11.43, P.MAIN_Y0 + 15.0, zc), rot)
+        pcb[f"slot{n + 1}_{name}"] = list(sh.Solids)
 
 mech = {"RackFrame": ns["rack_frame"](), "LightGuide": ns["light_guide"](),
         "PSUBracket": ns["psu_bracket"](), "PSU_dummy": ns["psu_dummy"]()}
@@ -77,9 +81,11 @@ for i, a in enumerate(names):
 # height: everything must stay inside the 1U envelope (rack unit = panel height + 0.8 mm)
 unit_h = P.PANEL_H + 0.8
 for pname, solids in pcb.items():
+    if not pname.startswith(("main", "slot1_")):
+        continue      # same height in every slot
     ztop = max(x.BoundBox.ZMax for x in solids)
     flag = "OK" if ztop <= unit_h else "TOO HIGH"
-    print(f"height {pname}: top Z {ztop:.2f} mm (1U limit {unit_h:.2f}) {flag}")
+    print(f"height {pname.replace('slot1_', '')}: top Z {ztop:.2f} mm (1U limit {unit_h:.2f}) {flag}")
 print("COLLISIONS:", len(hits))
 for h in hits:
     print("  ", h)

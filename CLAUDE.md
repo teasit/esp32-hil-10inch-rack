@@ -15,27 +15,34 @@ ESP32 HIL test bench: 10" rack, **1U**, **4 slots**. Design overview, BOM and pr
 ## Single sources of truth – keep in sync
 | Value | Where |
 |---|---|
-| Slot count/pitch, LED/clip/tray-hole positions, board origins | `kicad/scripts/place_boards.py` **and** `freecad/hil_params.py` (duplicated! change both) |
+| Slot count/pitch, LED/clip/tray-hole positions | `kicad/scripts/place_boards.py` **and** `freecad/hil_params.py` (duplicated! change both) |
+| Carrier list: sheet, refs, HB/AUX pins, layout origin | `kicad/scripts/carriers.py` (place/zones/export/sheet scripts) **and** `CARRIER_BOARDS` in `freecad/hil_rack.py` |
+| DevKit geometry per carrier (rows, pin count, offset, labels) | `BOARDS` in `kicad/libs/tools/gen_hil_footprints.py` (also feeds the generated symbols) |
 | Mechanical dims (panel, tray, heights, light guide, PSU) | `freecad/hil_params.py` |
 | Carrier footprints (sockets + breakout + labels), clip slot | `kicad/libs/tools/gen_hil_footprints.py` → regenerates `libs/HIL_Rack.pretty` |
 | Which carrier sits in which slot (assembly only) | `SLOT_BOARDS` in `freecad/hil_rack.py` |
 | Colours of printed parts | `COLORS` in `freecad/hil_rack.py` |
 
 ## Coordinate frames
-- KiCad board file holds **three boards** (separate Edge.Cuts): main origin (50,50), carrier S3
-  origin = DevKit pin 1 at (60,170), carrier C6 at (120,170). `export_boards.py` selects boards by region.
+- KiCad board file holds **8 boards** (separate Edge.Cuts): main origin (50,50), carriers in a row at
+  y=170, x = 60, 120, … (order of `carriers.py`). `export_boards.py` selects boards by region.
+- Carrier frame = footprint origin, identical for all carriers (outline, holes, B2B header). S3/C6/C3/H2/C2:
+  DevKit pin 1 at (0,0); ESP32-DevKitC at (-1.27,0) (25.4 mm rows); PICO at (2.54,5.08) – moved back so
+  the M3 screw heads at (5.08,0) clear its socket.
 - Rack frame (FreeCAD): X across seen from the front, Y into the rack (panel front face Y=0), Z up
   (panel bottom Z=0). KiCad main board maps with a **180° rotation**: `X = 234 - x_kicad`, `Y = 6 + y_kicad`.
   Hence slot 1 is the **rightmost** slot in KiCad = leftmost seen from the rack front.
-- Carrier local frame: pin 1 at (0,0), antenna towards −y (front panel). Carrier pin 1 sits at main
+- Carrier local frame: origin as above, antenna towards −y (front panel). Carrier origin sits at main
   (cx − 11.43, 15). STEP exports use these origins (`--user-origin`).
 - Stack heights (Z): main PCB bottom 7.0, carrier bottom 19.6 (11 mm standoffs = 8.5 socket + 2.5 header),
   DevKit top 37.0. 1U unit top ≈ 44.05 → straight Dupont jumpers on the breakout barely fit.
 
 ## Workflow (order matters)
 1. Schematic edits: **KiCad must have the schematic closed** – the MCP refuses to edit open files.
-   Root sheet → `main_board`, `carrier_s3`, `carrier_c6`. Nets are sheet-local on purpose (no global
-   power symbols) so the three boards never share nets.
+   Root sheet → `main_board` + `carrier_<key>` sheets. Nets are sheet-local on purpose (no global
+   power symbols) so the boards never share nets. S3/C6 sheets were drawn with the MCP; the other
+   carrier sheets and `libs/HIL_DevKits.kicad_sym` come from `scripts/gen_carrier_sheets.py`
+   (only creates sheets that are missing – delete a sheet file + its root block to regenerate it).
 2. `sync_schematic_to_board` (MCP) with `deleteUnusedFootprints`.
 3. `python3 kicad/scripts/place_boards.py` – re-places everything, redraws outlines, re-adds
    board-only footprints (holes, clip slots). **Strips all tracks and zones.**
@@ -67,7 +74,21 @@ ESP32 HIL test bench: 10" rack, **1U**, **4 slots**. Design overview, BOM and pr
 - MCP `delete_schematic_component(deleteAttachedLabels)` keeps labels that sit on wire stubs – clean
   up stubs/labels/no-connects afterwards (ERC shows them).
 - Expected ERC: main sheet clean; carriers show `isolated_pin_label` warnings (breakout pads live in the
-  footprint, not the schematic) and 1× `pin_not_driven` on EN/CHIP_PU.
+  footprint, not the schematic) and `pin_not_driven` on EN/CHIP_PU and input-only GPIOs (34–39).
+- **Hidden `power_in` pins in Espressif symbols** (e.g. C3-DevKitM-1) create implicit global nets
+  ("5V", "3V3") that override sheet labels; `gen_carrier_sheets.py` turns them passive in the embedded copy.
+- Expected DRC also: `starved_thermal` on a few carrier GND pads (cosmetic), a few `text_height`
+  (0.7 mm B2B/SWD header labels).
+- Breakout labels: 1.0 mm text, 2.0 mm from the pad centre (`LABEL_DX`) – closer and the plugged
+  socket body (±1.27 mm) covers them. Carriers are 47 mm wide for that (6.5 mm gap at 53.5 mm pitch).
+- Footprint changes with the same lib ID are **not** pulled in by `sync_schematic_to_board`: strip the
+  footprints (e.g. `U[1-7]01`) from the .kicad_pcb text first, then sync (re-adds them with nets).
+- **Never reuse `name` inside `main()` of `hil_rack.py`** – it is the save filename (a loop variable once
+  saved the assembly as `carrier_c2.FCStd`). After a GUI build check `doc.FileName`.
+- DevKit models with colours: run `libs/tools/gen_devkit_models_fc.py` in the **GUI** (ImportGui);
+  headless export drops colours. The CadQuery generator `gen_devkit_models.py` needs `cadquery` (not installed).
+- docs.espressif.com is blocked for WebFetch, but `curl` works (pinout PNGs, dimension PDFs;
+  `pdftotext -bbox` on PCB-layout PDFs gives pad positions).
 
 ## Open items / decisions not made yet
 - CH32V003 firmware (heartbeat rate → LED state, UART status) does not exist yet.
@@ -75,4 +96,7 @@ ESP32 HIL test bench: 10" rack, **1U**, **4 slots**. Design overview, BOM and pr
   (4) and port type in the dummy are guesses.
 - Rack rail opening assumed 222 mm (tray 218 mm wide).
 - Old Nov-2026 gerbers in `kicad/` and `freecad/rack_cover_2u.*` are obsolete leftovers (user decides).
-- Heartbeat GPIOs: S3 GPIO21 (AUX GPIO47), C6 GPIO18 (AUX GPIO19).
+- Heartbeat/AUX GPIOs per carrier: see table in README (chosen to avoid strapping/USB/UART/flash pins).
+- Unverified carrier geometry: H2 pin-1 offset/USB positions and PICO outline are read from drawings
+  (affects only 3D model / F.Fab, not the pads). Header pitch/row spacing are confirmed.
+- Each carrier is a separate JLCPCB design (8 orders). Panelising carriers would be cheaper – not done.

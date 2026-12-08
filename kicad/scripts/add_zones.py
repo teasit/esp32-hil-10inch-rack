@@ -20,8 +20,10 @@ BOARD = Path(__file__).resolve().parent.parent / "esp32-hil-10inch-rack.kicad_pc
 INSET = 0.4
 # (net, polygon in board mm)
 MAIN = (50.0, 50.0, 264.0, 145.0)
-CARRIERS = {"/Carrier S3/GND": (60.0, 170.0), "/Carrier C6/GND": (120.0, 170.0)}
-CAR = (-9.57, -1.2, 32.43, 66.0)   # carrier pour starts behind pin row 1 (no copper below the antenna overhang)
+from carriers import CARRIERS as _C  # noqa: E402
+CARRIERS = {f"/{c['sheet']}/GND": c["origin"] for c in _C}
+from carriers import CAR_X0, CAR_X1, CAR_Y1  # noqa: E402
+CAR = (CAR_X0, -1.2, CAR_X1, CAR_Y1)   # carrier pour starts behind pin row 1 (no copper below the antenna overhang)
 
 strip_board_file(BOARD, tags=("zone",), board_only=False)
 board = pcbnew.LoadBoard(str(BOARD))

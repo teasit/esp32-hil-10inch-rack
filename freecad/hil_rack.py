@@ -35,7 +35,19 @@ importlib.reload(P)
 OUT = os.path.join(HERE, "out")
 STEP_DIR = os.path.join(HERE, "..", "kicad", "export")
 # which carrier sits in which slot (slot 1 = leftmost seen from the front)
-SLOT_BOARDS = ["carrier_s3", "carrier_c6", "carrier_s3", "carrier_c6"]
+# every carrier exported by kicad/scripts/export_boards.py (kicad/scripts/carriers.py)
+CARRIER_BOARDS = {
+    "carrier_s3": "ESP32-S3-DevKitC-1",
+    "carrier_c6": "ESP32-C6-DevKitC-1",
+    "carrier_c3": "ESP32-C3-DevKitM-1 / ESP8684-DevKitM-1",
+    "carrier_esp32": "ESP32-DevKitC V4",
+    "carrier_pico": "ESP32-PICO-DevKitM-2",
+    "carrier_h2": "ESP32-H2-DevKitM-1",
+    "carrier_c2": "ESP8684-DevKitC-02",
+}
+# carrier shown in slot 1..4 (left to right, front view). Every slot also holds hidden
+# links to all other carriers: toggle visibility (space bar) in the tree to try them.
+SLOT_BOARDS = ["carrier_s3", "carrier_c6", "carrier_c3", "carrier_pico"]
 os.makedirs(OUT, exist_ok=True)
 
 
@@ -78,6 +90,9 @@ COLORS = {
 def rack_frame():
     W, H, T = P.PANEL_W, P.PANEL_H, P.PANEL_T
     panel = box(0, 0, 0, W, T, H)
+    # round the four corners seen from the front (edges running in Y)
+    panel = panel.makeFillet(P.PANEL_R, [e for e in panel.Edges
+                                         if abs(e.BoundBox.XLength) < 1e-6 and abs(e.BoundBox.ZLength) < 1e-6])
     floor = box(P.TRAY_X0, T - 0.01, 0, P.TRAY_X1, P.TRAY_Y1, P.FLOOR_T)
     parts = [panel, floor]
     zb = P.MAIN_Z0 - 0.5                                  # ribs/walls stop 0.5 mm below the PCB
@@ -225,7 +240,7 @@ def _import_step(doc, path, label):
 
 
 def assemble_pcbs(doc):
-    """main board + 5 carriers from kicad/export/*.step (see kicad/scripts/export_boards.py)"""
+    """main board + carriers from kicad/export/*.step (see kicad/scripts/export_boards.py)"""
     rot180 = App.Rotation(V(0, 0, 1), 180)
     main_step = os.path.join(STEP_DIR, "main_board.step")
     if not os.path.exists(main_step):
@@ -236,7 +251,7 @@ def assemble_pcbs(doc):
     main.Placement = App.Placement(V(P.MAIN_X1, P.MAIN_Y0, P.MAIN_Z0), rot180)
     grp.addObject(main)
     masters = {}
-    for name in sorted(set(SLOT_BOARDS)):
+    for name in CARRIER_BOARDS:
         path = os.path.join(STEP_DIR, f"{name}.step")
         if os.path.exists(path):
             m = _import_step(doc, path, f"{name}_master")
@@ -244,14 +259,17 @@ def assemble_pcbs(doc):
             masters[name] = m
             grp.addObject(m)
     zc = P.MAIN_Z0 + P.PCB_T + P.STANDOFF_H
-    for n, name in enumerate(SLOT_BOARDS):           # n = 0 -> slot 1 (left, front view)
-        if name not in masters:
-            continue
+    for n, shown in enumerate(SLOT_BOARDS):          # n = 0 -> slot 1 (left, front view)
         cx = P.SLOT_CX_KICAD[P.N_SLOTS - 1 - n]
-        lnk = doc.addObject("App::Link", f"Slot{n + 1}_{name}")
-        lnk.LinkedObject = masters[name]
-        lnk.Placement = App.Placement(V(P.MAIN_X1 - cx + 11.43, P.MAIN_Y0 + 15.0, zc), rot180)
-        grp.addObject(lnk)
+        sg = doc.addObject("App::DocumentObjectGroup", f"Slot{n + 1}")
+        grp.addObject(sg)
+        for name, m in masters.items():
+            lnk = doc.addObject("App::Link", f"S{n + 1}_{name}")
+            lnk.Label = f"S{n + 1}_{name} ({CARRIER_BOARDS[name]})"
+            lnk.LinkedObject = m
+            lnk.Placement = App.Placement(V(P.MAIN_X1 - cx + 11.43, P.MAIN_Y0 + 15.0, zc), rot180)
+            lnk.Visibility = name == shown
+            sg.addObject(lnk)
     # M3 x 11 standoffs (dummy) under every carrier
     for n in range(P.N_SLOTS):
         cx = P.SLOT_CX_KICAD[P.N_SLOTS - 1 - n]
@@ -305,13 +323,16 @@ def main():
     if App.GuiUp:
         import FreeCADGui as Gui
         for o in doc.Objects:          # top-level parts visible (imported STEP children keep their own state)
-            if o.Name in ("RackFrame", "LightGuide", "PSUBracket", "PSU_dummy", "MainBoard", "PCBs") \
-                    or o.Name.startswith(("Slot", "Standoff")):
+            if o.Name in ("RackFrame", "LightGuide", "PSUBracket", "PSU_dummy", "MainBoard") \
+                    or o.Name.startswith("Standoff"):
                 o.Visibility = True
-        for n in ("carrier_s3_master", "carrier_c6_master"):
-            m = doc.getObject(n)
-            if m:
-                m.Visibility = False
+            elif o.Name.endswith("_master"):
+                o.Visibility = False
+        for n, shown in enumerate(SLOT_BOARDS):   # exactly one carrier per slot
+            for cname in CARRIER_BOARDS:
+                lnk = doc.getObject(f"S{n + 1}_{cname}")
+                if lnk:
+                    lnk.Visibility = cname == shown
         Gui.activeDocument().activeView().viewIsometric()
         Gui.SendMsgToActiveView("ViewFit")
     doc.saveAs(os.path.join(HERE, f"{name}.FCStd"))
