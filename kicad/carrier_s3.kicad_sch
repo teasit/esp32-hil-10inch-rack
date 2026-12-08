@@ -2,1288 +2,20 @@
 	(version 20260101)
 	(generator "eeschema")
 	(generator_version "10.0")
-	(uuid 84056a7d-07d3-44a2-9c57-9a4d89cbb327)
+	(uuid "6f9eb8fb-70a9-421b-ac3d-b8b839fb52ae")
 	(paper "A4")
 	(lib_symbols
-		(symbol "Espressif_DevKits:ESP32-S3-DevKitC"
-			(pin_names
-				(offset 1.016)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "U"
-				(at -22.86 48.26 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-				)
-			)
-			(property "Value" "ESP32-S3-DevKitC"
-				(at -22.86 45.72 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-				)
-			)
-			(property "Footprint" "Espressif_DevKits:ESP32-S3-DevKitC"
-				(at 0 -57.15 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" ""
-				(at -59.69 -2.54 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" "ESP32-S3-DevKitC"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "ESP32-S3-DevKitC_0_0"
-				(text "ESP32-S3-DevKitC"
-					(at -12.7 0 0)
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(pin bidirectional line
-					(at 25.4 -35.56 180)
-					(length 2.54)
-					(name "GPIO46"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "14"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin bidirectional line
-					(at 25.4 -10.16 180)
-					(length 2.54)
-					(name "GPIO13/ADC2_CH2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "19"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin bidirectional line
-					(at -25.4 15.24 0)
-					(length 2.54)
-					(name "GPIO42/MTMS"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "39"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin bidirectional line
-					(at 25.4 17.78 180)
-					(length 2.54)
-					(name "GPIO2/ADC1_CH1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "40"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin bidirectional line
-					(at 25.4 20.32 180)
-					(length 2.54)
-					(name "GPIO1/ADC1_CH0"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "41"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin bidirectional line
-					(at 25.4 38.1 180)
-					(length 2.54)
-					(name "GPIO44/U0RXD"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "42"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin bidirectional line
-					(at 25.4 40.64 180)
-					(length 2.54)
-					(name "GPIO43/U0TXD"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "43"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin power_in line
-					(at 0 -45.72 90)
-					(length 2.54)
-					(name "GND"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "44"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(symbol "ESP32-S3-DevKitC_0_1"
-				(rectangle
-					(start -22.86 43.18)
-					(end 22.86 -43.18)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(pin power_in line
-					(at 1.27 45.72 270)
-					(length 2.54)
-					(name "3V3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(symbol "ESP32-S3-DevKitC_1_1"
-				(pin passive line
-					(at 1.27 45.72 270)
-					(length 2.54)
-					(hide yes)
-					(name "3V3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin input line
-					(at -25.4 40.64 0)
-					(length 2.54)
-					(name "CHIP_PU"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin bidirectional line
-					(at 25.4 12.7 180)
-					(length 2.54)
-					(name "GPIO4/ADC1_CH3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin bidirectional line
-					(at 25.4 10.16 180)
-					(length 2.54)
-					(name "GPIO5/ADC1_CH4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "5"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin bidirectional line
-					(at 25.4 7.62 180)
-					(length 2.54)
-					(name "GPIO6/ADC1_CH5"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "6"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin bidirectional line
-					(at 25.4 5.08 180)
-					(length 2.54)
-					(name "GPIO7/ADC1_CH6"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "7"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin bidirectional line
-					(at -25.4 33.02 0)
-					(length 2.54)
-					(name "GPIO15/ADC2_CH4/32K_P"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "8"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin bidirectional line
-					(at -25.4 30.48 0)
-					(length 2.54)
-					(name "GPIO16/ADC2_CH5/32K_N"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "9"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin bidirectional line
-					(at 25.4 -15.24 180)
-					(length 2.54)
-					(name "GPIO17/ADC2_CH6"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "10"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin bidirectional line
-					(at 25.4 -17.78 180)
-					(length 2.54)
-					(name "GPIO18/ADC2_CH7"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "11"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin bidirectional line
-					(at 25.4 2.54 180)
-					(length 2.54)
-					(name "GPIO8/ADC1_CH7"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "12"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin bidirectional line
-					(at 25.4 15.24 180)
-					(length 2.54)
-					(name "GPIO3/ADC1_CH2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "13"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin bidirectional line
-					(at 25.4 0 180)
-					(length 2.54)
-					(name "GPIO9/ADC1_CH8"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "15"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin bidirectional line
-					(at 25.4 -2.54 180)
-					(length 2.54)
-					(name "GPIO10/ADC1_CH9"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "16"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin bidirectional line
-					(at 25.4 -5.08 180)
-					(length 2.54)
-					(name "GPIO11/ADC2_CH0"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "17"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin bidirectional line
-					(at 25.4 -7.62 180)
-					(length 2.54)
-					(name "GPIO12/ADC2_CH1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "18"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin bidirectional line
-					(at 25.4 -12.7 180)
-					(length 2.54)
-					(name "GPIO14/ADC2_CH3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "20"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin power_in line
-					(at -1.27 45.72 270)
-					(length 2.54)
-					(name "5V"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "21"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 0 -45.72 90)
-					(length 2.54)
-					(hide yes)
-					(name "GND"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "22"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 0 -45.72 90)
-					(length 2.54)
-					(hide yes)
-					(name "GND"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "23"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 0 -45.72 90)
-					(length 2.54)
-					(hide yes)
-					(name "GND"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "24"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin bidirectional line
-					(at 25.4 30.48 180)
-					(length 2.54)
-					(name "GPIO19/USB_D-"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "25"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin bidirectional line
-					(at 25.4 33.02 180)
-					(length 2.54)
-					(name "GPIO20/USB_D+"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "26"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin bidirectional line
-					(at 25.4 -20.32 180)
-					(length 2.54)
-					(name "GPIO21"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "27"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin bidirectional line
-					(at 25.4 -38.1 180)
-					(length 2.54)
-					(name "GPIO47"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "28"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin bidirectional line
-					(at 25.4 -40.64 180)
-					(length 2.54)
-					(name "GPIO48"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "29"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin bidirectional line
-					(at 25.4 -33.02 180)
-					(length 2.54)
-					(name "GPIO45"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "30"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin bidirectional line
-					(at 25.4 22.86 180)
-					(length 2.54)
-					(name "GPIO0"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "31"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin bidirectional line
-					(at 25.4 -22.86 180)
-					(length 2.54)
-					(name "GPIO35"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "32"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin bidirectional line
-					(at 25.4 -25.4 180)
-					(length 2.54)
-					(name "GPIO36"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "33"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin bidirectional line
-					(at 25.4 -27.94 180)
-					(length 2.54)
-					(name "GPIO37"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "34"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin bidirectional line
-					(at 25.4 -30.48 180)
-					(length 2.54)
-					(name "GPIO38"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "35"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin bidirectional line
-					(at -25.4 22.86 0)
-					(length 2.54)
-					(name "GPIO39/MTCK"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "36"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin bidirectional line
-					(at -25.4 20.32 0)
-					(length 2.54)
-					(name "GPIO40/MTDO"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "37"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin bidirectional line
-					(at -25.4 17.78 0)
-					(length 2.54)
-					(name "GPIO41/MTDI"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "38"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
+(symbol "Espressif_DevKits:ESP32-S3-DevKitC"
+		(pin_names
+			(offset 1.016)
 		)
-		(symbol "Connector:Conn_01x04_Pin"
-			(pin_names
-				(offset 1.016)
-				(hide yes)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "J"
-				(at 0 5.08 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "Conn_01x04_Pin"
-				(at 0 -7.62 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" "Generic connector, single row, 01x04, script generated"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_locked" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_keywords" "connector"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_fp_filters" "Connector*:*_1x??_*"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "Conn_01x04_Pin_1_1"
-				(rectangle
-					(start 0.8636 2.667)
-					(end 0 2.413)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type outline)
-					)
-				)
-				(rectangle
-					(start 0.8636 0.127)
-					(end 0 -0.127)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type outline)
-					)
-				)
-				(rectangle
-					(start 0.8636 -2.413)
-					(end 0 -2.667)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type outline)
-					)
-				)
-				(rectangle
-					(start 0.8636 -4.953)
-					(end 0 -5.207)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type outline)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.27 2.54) (xy 0.8636 2.54)
-					)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.27 0) (xy 0.8636 0)
-					)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.27 -2.54) (xy 0.8636 -2.54)
-					)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.27 -5.08) (xy 0.8636 -5.08)
-					)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(pin passive line
-					(at 5.08 2.54 180)
-					(length 3.81)
-					(name "Pin_1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 5.08 0 180)
-					(length 3.81)
-					(name "Pin_2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 5.08 -2.54 180)
-					(length 3.81)
-					(name "Pin_3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 5.08 -5.08 180)
-					(length 3.81)
-					(name "Pin_4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
-		(symbol "power:PWR_FLAG"
-			(power global)
-			(pin_numbers
-				(hide yes)
-			)
-			(pin_names
-				(offset 0)
-				(hide yes)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "#FLG"
-				(at 0 1.905 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "PWR_FLAG"
-				(at 0 3.81 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" "Special symbol for telling ERC where power comes from"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_keywords" "flag power"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "PWR_FLAG_0_0"
-				(pin power_out line
-					(at 0 0 90)
-					(length 0)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(symbol "PWR_FLAG_0_1"
-				(polyline
-					(pts
-						(xy 0 0) (xy 0 1.27) (xy -1.016 1.905) (xy 0 2.54) (xy 1.016 1.905) (xy 0 1.27)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
-	)
-	(symbol
-		(lib_id "Espressif_DevKits:ESP32-S3-DevKitC")
-		(at 101.6 101.6 0)
-		(unit 1)
-		(body_style 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
-		(uuid "6c50a840-a1e2-465e-8b6a-4f4ffee70a63")
-		(property "Reference" "U101"
-			(at 101.6 53.34 0)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "U"
+			(at -22.86 48.26 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1293,8 +25,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "ESP32-S3-DevKitC-1"
-			(at 101.6 149.86 0)
+		(property "Value" "ESP32-S3-DevKitC"
+			(at -22.86 45.72 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1304,11 +36,11 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "HIL_Rack:DevKitCarrier_ESP32-S3-DevKitC-1"
-			(at 101.6 44.45 0)
+		(property "Footprint" "Espressif_DevKits:ESP32-S3-DevKitC"
+			(at 0 -57.15 0)
+			(show_name no)
+			(do_not_autoplace no)
 			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1316,10 +48,10 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 41.91 99.06 0)
-			(hide yes)
+			(at -59.69 -2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
+			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1327,170 +59,851 @@
 			)
 		)
 		(property "Description" "ESP32-S3-DevKitC"
-			(at 101.6 101.6 0)
-			(hide yes)
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
+			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
-		(pin "1"
-			(uuid "9ed7e9fc-d5b1-4f15-9119-f264ff6f0bb8")
-		)
-		(pin "10"
-			(uuid "a4f9e365-7e01-450c-8471-cf5bd6380dc3")
-		)
-		(pin "11"
-			(uuid "05605425-394e-418c-bb10-0ec6c4f8245a")
-		)
-		(pin "12"
-			(uuid "39237a12-a0d3-4658-bdc5-deb5414d394e")
-		)
-		(pin "13"
-			(uuid "2683667b-4f58-4fb3-9f66-606148fd7c21")
-		)
-		(pin "14"
-			(uuid "8919037e-b9a7-489b-8975-946b65b01aa1")
-		)
-		(pin "15"
-			(uuid "5404a8f9-38b1-4068-a36d-ad8e4a350194")
-		)
-		(pin "16"
-			(uuid "7cfb14b2-25cc-4e9d-aef8-cf809b514024")
-		)
-		(pin "17"
-			(uuid "26a1d0e4-e4bf-4fa5-ae32-541762800e8b")
-		)
-		(pin "18"
-			(uuid "00f00562-b35d-44c5-818a-00e67f61e8c4")
-		)
-		(pin "19"
-			(uuid "572cb681-f25c-4dc6-b47a-2753b8c036d9")
-		)
-		(pin "2"
-			(uuid "12cfa4f0-e1a7-489c-94b7-2b6bbc955dd7")
-		)
-		(pin "20"
-			(uuid "764061ee-8431-404f-a28b-335533a0ff5c")
-		)
-		(pin "21"
-			(uuid "e2a1c3af-4ac8-4475-978d-241aaa090e3c")
-		)
-		(pin "22"
-			(uuid "3999177a-3e39-4bb4-bfbb-71775a735155")
-		)
-		(pin "23"
-			(uuid "bc2df09f-4bef-477f-87fe-e12e8858aa6c")
-		)
-		(pin "24"
-			(uuid "a1736c2c-8e5f-4b2f-b8d5-29554b2564f2")
-		)
-		(pin "25"
-			(uuid "21cf4c47-03f1-435e-9877-0cbf00f0fd89")
-		)
-		(pin "26"
-			(uuid "c5136eca-780d-4300-8746-fb843d435d3e")
-		)
-		(pin "27"
-			(uuid "dd62336e-5d78-4502-85d6-8cdc99b6ec62")
-		)
-		(pin "28"
-			(uuid "d3eb2b46-8665-4b0a-9106-7beef4c8a4c4")
-		)
-		(pin "29"
-			(uuid "00519b09-058e-44ca-9599-d6626ca6ef87")
-		)
-		(pin "3"
-			(uuid "5cc821fb-b95d-4af5-8f3f-52f9795cade3")
-		)
-		(pin "30"
-			(uuid "ada257b6-4707-4fed-829a-172a4a32fc38")
-		)
-		(pin "31"
-			(uuid "829dc8c4-7c73-4e0e-89f5-516b1b9fa815")
-		)
-		(pin "32"
-			(uuid "9e4c96de-5d7c-410e-8972-e0e4c034e31a")
-		)
-		(pin "33"
-			(uuid "c7fa7c54-b151-4953-9922-ea41eaab3b44")
-		)
-		(pin "34"
-			(uuid "37389bf9-2e86-46f3-b671-7ec1c5cfc768")
-		)
-		(pin "35"
-			(uuid "47510528-a0bf-4cf7-ae55-b316be432a53")
-		)
-		(pin "36"
-			(uuid "1f4063c5-cae1-4701-a7f2-ec7076f36d22")
-		)
-		(pin "37"
-			(uuid "fb592588-ae5d-4cb0-bbc6-e8d24f90f45f")
-		)
-		(pin "38"
-			(uuid "d166ec05-5376-4357-8ff1-2122bdb55840")
-		)
-		(pin "39"
-			(uuid "4628d93e-303b-4223-957d-48f6489d48d9")
-		)
-		(pin "4"
-			(uuid "1cc21330-9063-4dfd-a8e7-e8bd0a90204e")
-		)
-		(pin "40"
-			(uuid "e6b987b1-9068-4447-910c-539fc71f4400")
-		)
-		(pin "41"
-			(uuid "e36db488-d4d5-4f68-848a-6dc0790d5572")
-		)
-		(pin "42"
-			(uuid "999501b5-8414-4901-9724-b18a68a503de")
-		)
-		(pin "43"
-			(uuid "9922766b-9b37-4ee3-96a5-eb8e8744f527")
-		)
-		(pin "44"
-			(uuid "b5068395-b5ef-47ad-857e-b51bd2293893")
-		)
-		(pin "5"
-			(uuid "27335217-60fa-406f-acd8-bc3a09188eb3")
-		)
-		(pin "6"
-			(uuid "9bdb4e8e-bcd7-4d52-a99b-526bd6b9ed94")
-		)
-		(pin "7"
-			(uuid "5ed3cbe4-27e7-4fdc-b5ca-93d409aa7afb")
-		)
-		(pin "8"
-			(uuid "773e5414-48ab-40ee-b2e3-528749f368ef")
-		)
-		(pin "9"
-			(uuid "c943dbcb-af77-410c-91bb-0b838ce6e5df")
-		)
-		(instances
-			(project "esp32-hil-10inch-rack"
-				(path "/47f241a3-8dd5-49b5-9ec3-aa4e4f4e3d66/6f9eb8fb-70a9-421b-ac3d-b8b839fb52ae"
-					(reference "U101")
-					(unit 1)
+		(symbol "ESP32-S3-DevKitC_0_0"
+			(text "ESP32-S3-DevKitC"
+				(at -12.7 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 25.4 -35.56 180)
+				(length 2.54)
+				(name "GPIO46"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 25.4 -10.16 180)
+				(length 2.54)
+				(name "GPIO13/ADC2_CH2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -25.4 15.24 0)
+				(length 2.54)
+				(name "GPIO42/MTMS"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "39"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 25.4 17.78 180)
+				(length 2.54)
+				(name "GPIO2/ADC1_CH1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "40"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 25.4 20.32 180)
+				(length 2.54)
+				(name "GPIO1/ADC1_CH0"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "41"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 25.4 38.1 180)
+				(length 2.54)
+				(name "GPIO44/U0RXD"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "42"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 25.4 40.64 180)
+				(length 2.54)
+				(name "GPIO43/U0TXD"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "43"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -45.72 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "44"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
 				)
 			)
 		)
+		(symbol "ESP32-S3-DevKitC_0_1"
+			(rectangle
+				(start -22.86 43.18)
+				(end 22.86 -43.18)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(pin power_in line
+				(at 1.27 45.72 270)
+				(length 2.54)
+				(name "3V3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ESP32-S3-DevKitC_1_1"
+			(pin passive line
+				(at 1.27 45.72 270)
+				(length 2.54)
+				(hide yes)
+				(name "3V3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -25.4 40.64 0)
+				(length 2.54)
+				(name "CHIP_PU"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 25.4 12.7 180)
+				(length 2.54)
+				(name "GPIO4/ADC1_CH3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 25.4 10.16 180)
+				(length 2.54)
+				(name "GPIO5/ADC1_CH4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 25.4 7.62 180)
+				(length 2.54)
+				(name "GPIO6/ADC1_CH5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 25.4 5.08 180)
+				(length 2.54)
+				(name "GPIO7/ADC1_CH6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -25.4 33.02 0)
+				(length 2.54)
+				(name "GPIO15/ADC2_CH4/32K_P"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -25.4 30.48 0)
+				(length 2.54)
+				(name "GPIO16/ADC2_CH5/32K_N"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 25.4 -15.24 180)
+				(length 2.54)
+				(name "GPIO17/ADC2_CH6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 25.4 -17.78 180)
+				(length 2.54)
+				(name "GPIO18/ADC2_CH7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 25.4 2.54 180)
+				(length 2.54)
+				(name "GPIO8/ADC1_CH7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 25.4 15.24 180)
+				(length 2.54)
+				(name "GPIO3/ADC1_CH2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 25.4 0 180)
+				(length 2.54)
+				(name "GPIO9/ADC1_CH8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 25.4 -2.54 180)
+				(length 2.54)
+				(name "GPIO10/ADC1_CH9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 25.4 -5.08 180)
+				(length 2.54)
+				(name "GPIO11/ADC2_CH0"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 25.4 -7.62 180)
+				(length 2.54)
+				(name "GPIO12/ADC2_CH1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 25.4 -12.7 180)
+				(length 2.54)
+				(name "GPIO14/ADC2_CH3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -1.27 45.72 270)
+				(length 2.54)
+				(name "5V"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -45.72 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -45.72 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "23"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -45.72 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "24"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 25.4 30.48 180)
+				(length 2.54)
+				(name "GPIO19/USB_D-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "25"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 25.4 33.02 180)
+				(length 2.54)
+				(name "GPIO20/USB_D+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "26"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 25.4 -20.32 180)
+				(length 2.54)
+				(name "GPIO21"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "27"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 25.4 -38.1 180)
+				(length 2.54)
+				(name "GPIO47"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "28"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 25.4 -40.64 180)
+				(length 2.54)
+				(name "GPIO48"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "29"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 25.4 -33.02 180)
+				(length 2.54)
+				(name "GPIO45"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "30"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 25.4 22.86 180)
+				(length 2.54)
+				(name "GPIO0"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "31"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 25.4 -22.86 180)
+				(length 2.54)
+				(name "GPIO35"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "32"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 25.4 -25.4 180)
+				(length 2.54)
+				(name "GPIO36"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "33"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 25.4 -27.94 180)
+				(length 2.54)
+				(name "GPIO37"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "34"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 25.4 -30.48 180)
+				(length 2.54)
+				(name "GPIO38"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "35"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -25.4 22.86 0)
+				(length 2.54)
+				(name "GPIO39/MTCK"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "36"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -25.4 20.32 0)
+				(length 2.54)
+				(name "GPIO40/MTDO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "37"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -25.4 17.78 0)
+				(length 2.54)
+				(name "GPIO41/MTDI"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "38"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
 	)
-	(symbol
-		(lib_id "Connector:Conn_01x04_Pin")
-		(at 180.34 101.6 0)
-		(unit 1)
-		(body_style 1)
+(symbol "Connector:Conn_01x06_Pin"
+		(pin_names
+			(offset 1.016)
+			(hide yes)
+		)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
-		(uuid "3eb9465b-eb2e-4ebe-b69c-7403d01f68d6")
-		(property "Reference" "J101"
-			(at 180.34 96.52 0)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "J"
+			(at 0 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1499,94 +912,8 @@
 				)
 			)
 		)
-		(property "Value" "B2B 1x04 male (bottom side)"
-			(at 180.34 109.22 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical"
-			(at 180.34 101.6 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 180.34 101.6 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Generic connector, single row, 01x04, script generated"
-			(at 180.34 101.6 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "d69351a1-1924-41cb-bdce-8e5750306478")
-		)
-		(pin "2"
-			(uuid "31b3c8f5-c7b6-4a66-b922-9aa390563f8a")
-		)
-		(pin "3"
-			(uuid "0a5ff2a4-6841-4af2-af70-37fea1462720")
-		)
-		(pin "4"
-			(uuid "52fd1bc0-fb93-4c34-b0bb-205653ea4094")
-		)
-		(instances
-			(project "esp32-hil-10inch-rack"
-				(path "/47f241a3-8dd5-49b5-9ec3-aa4e4f4e3d66/6f9eb8fb-70a9-421b-ac3d-b8b839fb52ae"
-					(reference "J101")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:PWR_FLAG")
-		(at 180.34 132.08 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "8a2d02e7-3da0-410f-af36-933150f906b1")
-		(property "Reference" "#FLG01"
-			(at 180.34 133.985 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "PWR_FLAG"
-			(at 180.34 135.89 0)
+		(property "Value" "Conn_01x06_Pin"
+			(at 0 -10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1596,10 +923,10 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 180.34 132.08 0)
-			(hide yes)
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
+			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1607,8 +934,29 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 180.34 132.08 0)
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
 			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Generic connector, single row, 01x06, script generated"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_locked" ""
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1617,45 +965,297 @@
 				)
 			)
 		)
-		(property "Description" "Special symbol for telling ERC where power comes from"
-			(at 180.34 132.08 0)
-			(hide yes)
+		(property "ki_keywords" "connector"
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
+			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
-		(pin "1"
-			(uuid "743d1bc4-0210-4aea-9381-0fea6213149f")
-		)
-		(instances
-			(project "esp32-hil-10inch-rack"
-				(path "/47f241a3-8dd5-49b5-9ec3-aa4e4f4e3d66/6f9eb8fb-70a9-421b-ac3d-b8b839fb52ae"
-					(reference "#FLG01")
-					(unit 1)
+		(property "ki_fp_filters" "Connector*:*_1x??_*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
 				)
 			)
 		)
+		(symbol "Conn_01x06_Pin_1_1"
+			(rectangle
+				(start 0.8636 5.207)
+				(end 0 4.953)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(rectangle
+				(start 0.8636 2.667)
+				(end 0 2.413)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(rectangle
+				(start 0.8636 0.127)
+				(end 0 -0.127)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(rectangle
+				(start 0.8636 -2.413)
+				(end 0 -2.667)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(rectangle
+				(start 0.8636 -4.953)
+				(end 0 -5.207)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(rectangle
+				(start 0.8636 -7.493)
+				(end 0 -7.747)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 5.08) (xy 0.8636 5.08)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 2.54) (xy 0.8636 2.54)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 0) (xy 0.8636 0)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -2.54) (xy 0.8636 -2.54)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -5.08) (xy 0.8636 -5.08)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -7.62) (xy 0.8636 -7.62)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 5.08 5.08 180)
+				(length 3.81)
+				(name "Pin_1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 5.08 2.54 180)
+				(length 3.81)
+				(name "Pin_2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 5.08 0 180)
+				(length 3.81)
+				(name "Pin_3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 5.08 -2.54 180)
+				(length 3.81)
+				(name "Pin_4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 5.08 -5.08 180)
+				(length 3.81)
+				(name "Pin_5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 5.08 -7.62 180)
+				(length 3.81)
+				(name "Pin_6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
 	)
-	(symbol
-		(lib_id "power:PWR_FLAG")
-		(at 195.58 132.08 0)
-		(unit 1)
-		(body_style 1)
+(symbol "power:PWR_FLAG"
+		(power global)
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 0)
+			(hide yes)
+		)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
-		(uuid "5ce0485c-5712-4f23-8f3f-1508a1a13c88")
-		(property "Reference" "#FLG02"
-			(at 195.58 133.985 0)
-			(hide yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "#FLG"
+			(at 0 1.905 0)
 			(show_name no)
 			(do_not_autoplace no)
+			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1663,7 +1263,7 @@
 			)
 		)
 		(property "Value" "PWR_FLAG"
-			(at 195.58 135.89 0)
+			(at 0 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1673,10 +1273,10 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 195.58 132.08 0)
-			(hide yes)
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
+			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1684,10 +1284,10 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 195.58 132.08 0)
-			(hide yes)
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
+			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1695,1071 +1295,256 @@
 			)
 		)
 		(property "Description" "Special symbol for telling ERC where power comes from"
-			(at 195.58 132.08 0)
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
 			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
-		(pin "1"
-			(uuid "6e373fcd-b153-4cba-80c0-855e6d15f831")
-		)
-		(instances
-			(project "esp32-hil-10inch-rack"
-				(path "/47f241a3-8dd5-49b5-9ec3-aa4e4f4e3d66/6f9eb8fb-70a9-421b-ac3d-b8b839fb52ae"
-					(reference "#FLG02")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(label "+5V"
-		(at 100.33 53.34 90)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "778329e4-be7b-42b8-ab18-45416e69aa15")
-	)
-	(label "GND"
-		(at 101.6 149.86 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "603df67d-3ea5-431a-a185-9b2edb4c5d78")
-	)
-	(label "HB"
-		(at 129.54 121.92 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "cea5af53-8921-4884-8578-497fb21efe08")
-	)
-	(label "AUX"
-		(at 129.54 139.7 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "33e61d41-bc5d-4e13-9f2d-70f86e88537a")
-	)
-	(label "+5V"
-		(at 187.96 99.06 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "21548f40-5a0a-46df-93bd-f8f9feacadf4")
-	)
-	(label "GND"
-		(at 187.96 101.6 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "76bfef2b-683f-4d48-9ccc-9a9f4bcffaff")
-	)
-	(label "HB"
-		(at 187.96 104.14 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "64b95e6d-33dd-4e98-9228-dbae4b5abf0a")
-	)
-	(label "AUX"
-		(at 187.96 106.68 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "17a6b9ab-09d8-4946-8aeb-5c3a01b5141a")
-	)
-	(label "+5V"
-		(at 180.34 134.62 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "45c436bc-88db-492c-b89b-a938fa0ced7f")
-	)
-	(label "GND"
-		(at 195.58 134.62 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "0a0007f8-525d-49c8-8fc3-93ba357c86db")
-	)
-	(wire
-		(pts
-			(xy 100.33 55.879999999999995) (xy 100.33 53.34)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "4378c4a8-64f0-4ce5-8f98-8dd540463299")
-	)
-	(wire
-		(pts
-			(xy 101.6 147.32) (xy 101.6 149.86)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "fabd4b4d-908e-49e2-a0c9-7cdf719abfdb")
-	)
-	(wire
-		(pts
-			(xy 127.0 121.91999999999999) (xy 129.54 121.92)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "0b3d3c94-4930-4569-bd26-a8b5b297e613")
-	)
-	(wire
-		(pts
-			(xy 127.0 139.7) (xy 129.54 139.7)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "0bf7a9ed-749d-4c3a-a1c3-b7cd7fbec8a6")
-	)
-	(wire
-		(pts
-			(xy 185.42000000000002 99.05999999999999) (xy 187.96 99.06)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "e3339897-f6ef-4321-ae74-1bab42f60da7")
-	)
-	(wire
-		(pts
-			(xy 185.42000000000002 101.6) (xy 187.96 101.6)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "1cc9cc08-d777-406f-b4be-c0c845151b3d")
-	)
-	(wire
-		(pts
-			(xy 185.42000000000002 104.14) (xy 187.96 104.14)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "5d627493-e98e-4d63-86e7-1c6da08d7639")
-	)
-	(wire
-		(pts
-			(xy 185.42000000000002 106.67999999999999) (xy 187.96 106.68)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "9e93163b-32f2-4ccb-bd60-befe1267e46a")
-	)
-	(wire
-		(pts
-			(xy 180.34 132.08) (xy 180.34 134.62)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "1a0a0fe8-6745-47d3-a546-b5b1a908df5c")
-	)
-	(wire
-		(pts
-			(xy 195.58 132.08) (xy 195.58 134.62)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "4c895c05-9b84-453c-afa0-3699e9bba174")
-	)
-	(junction
-		(at 101.6 147.32)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "3d0ba452-8e38-4610-8ed7-875af80b4e80")
-	)
-	(label "+3V3"
-		(at 102.87 53.34 90)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "eec2b18e-2d50-48d1-ac80-9709e523f23e")
-	)
-	(label "EN"
-		(at 73.66 60.96 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "d68103db-9362-4675-939b-1cc4a1e64f45")
-	)
-	(label "GPIO4"
-		(at 129.54 88.9 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "6d1c4d4d-7aba-47ef-8750-93caff47405e")
-	)
-	(label "GPIO5"
-		(at 129.54 91.44 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "edaa69ac-b46a-498a-bb79-9cdecc62b735")
-	)
-	(label "GPIO6"
-		(at 129.54 93.98 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "4db0a4b0-465b-4486-9e03-50daa8c322ca")
-	)
-	(label "GPIO7"
-		(at 129.54 96.52 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "ead10f2e-39e9-45cf-9cf8-43ca159731e1")
-	)
-	(label "GPIO15"
-		(at 73.66 68.58 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "e1bdff55-6fdc-48cc-97cb-8b0e55d3242f")
-	)
-	(label "GPIO16"
-		(at 73.66 71.12 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "8d783c81-5009-4e63-a0af-8156eae277bf")
-	)
-	(label "GPIO17"
-		(at 129.54 116.84 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "f47631e7-7469-4735-a3cd-5310f817a395")
-	)
-	(label "GPIO18"
-		(at 129.54 119.38 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "0bf561ad-50dc-4406-aefe-a6d284fd5484")
-	)
-	(label "GPIO8"
-		(at 129.54 99.06 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "bdcf04a2-13b9-4e90-975a-eafc61a36201")
-	)
-	(label "GPIO3"
-		(at 129.54 86.36 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "db38881d-0593-4ebe-840c-44dad7a41f5b")
-	)
-	(label "GPIO46"
-		(at 129.54 137.16 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "a6f0b4ff-efd0-4bbe-8847-ca271af0f4d4")
-	)
-	(label "GPIO9"
-		(at 129.54 101.6 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "25285534-79a3-44c6-9d08-604c028d8bfe")
-	)
-	(label "GPIO10"
-		(at 129.54 104.14 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "a212835d-2dff-46fd-9a9a-e96c58f44e01")
-	)
-	(label "GPIO11"
-		(at 129.54 106.68 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "e8ece87b-261b-41c4-8898-2fda766bd645")
-	)
-	(label "GPIO12"
-		(at 129.54 109.22 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "450bbb3c-8019-4c5b-9057-270da7e7f453")
-	)
-	(label "GPIO13"
-		(at 129.54 111.76 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "c17ae7da-0718-4074-a000-51540b3bc11c")
-	)
-	(label "GPIO14"
-		(at 129.54 114.3 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "d46d4e22-5790-4b17-a4cf-daf47f6c3f47")
-	)
-	(label "GPIO19"
-		(at 129.54 71.12 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "847c9306-ea2e-439a-8d62-8ed93ed8d88e")
-	)
-	(label "GPIO20"
-		(at 129.54 68.58 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "f9db05b4-4fac-4ff6-a706-b4815061e0e9")
-	)
-	(label "GPIO48"
-		(at 129.54 142.24 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "1d65296d-6726-4fc4-b7d6-867a461198ad")
-	)
-	(label "GPIO45"
-		(at 129.54 134.62 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "00834d1e-6be9-4ec5-884d-f5a483e9bb2d")
-	)
-	(label "GPIO0"
-		(at 129.54 78.74 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "0765b62d-307c-40ae-b7f8-07ac3e01fbb5")
-	)
-	(label "GPIO35"
-		(at 129.54 124.46 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "2311cc33-9594-4b71-b815-612a9b8b09f9")
-	)
-	(label "GPIO36"
-		(at 129.54 127.0 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "53b8ba29-9092-4139-9b8c-6bb207fcff0a")
-	)
-	(label "GPIO37"
-		(at 129.54 129.54 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "085a89f6-7e8e-41e0-b3e5-a451bd2a31b2")
-	)
-	(label "GPIO38"
-		(at 129.54 132.08 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "2bb86442-938d-47fc-988f-9acd5a11a3c7")
-	)
-	(label "GPIO39"
-		(at 73.66 78.74 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "d543f953-c476-4523-b70f-b4e0f5840437")
-	)
-	(label "GPIO40"
-		(at 73.66 81.28 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "562426c3-0759-4556-b0df-e0ec5db24a9c")
-	)
-	(label "GPIO41"
-		(at 73.66 83.82 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "2a8929b8-eb93-491b-b894-751d27bc8491")
-	)
-	(label "GPIO42"
-		(at 73.66 86.36 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "82c11383-abad-4e20-bbbb-70ee672d80a0")
-	)
-	(label "GPIO2"
-		(at 129.54 83.82 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "45adca2f-0043-4e0e-9f48-2eaeb1542803")
-	)
-	(label "GPIO1"
-		(at 129.54 81.28 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "71ead859-b223-4239-8e77-4efca7b7a3d3")
-	)
-	(label "U0RXD"
-		(at 129.54 63.5 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "0fef5574-e87e-42b5-bf70-8ebf70153524")
-	)
-	(label "U0TXD"
-		(at 129.54 60.96 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "eb398838-1e9e-4dde-bc97-94655b0b819d")
-	)
-	(wire
-		(pts
-			(xy 102.86999999999999 55.879999999999995) (xy 102.87 53.34)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "b4fd3a3d-b0b6-433d-b233-743f0e5ec953")
-	)
-	(wire
-		(pts
-			(xy 76.19999999999999 60.959999999999994) (xy 73.66 60.96)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "c813a057-fcb0-40a4-9cbe-85049fdb45e8")
-	)
-	(wire
-		(pts
-			(xy 127.0 88.89999999999999) (xy 129.54 88.9)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "3a6c3314-53fe-4c4d-b72b-72b9d1aae65b")
-	)
-	(wire
-		(pts
-			(xy 127.0 91.44) (xy 129.54 91.44)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "2949cbd3-df1c-44f4-89b8-5270e4da30a2")
-	)
-	(wire
-		(pts
-			(xy 127.0 93.97999999999999) (xy 129.54 93.98)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "f7701c43-6e68-47bf-b9b0-2461fc760ca6")
-	)
-	(wire
-		(pts
-			(xy 127.0 96.52) (xy 129.54 96.52)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "c9981cd5-f272-463e-8488-e16591e7ae27")
-	)
-	(wire
-		(pts
-			(xy 76.19999999999999 68.57999999999998) (xy 73.66 68.58)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "fadc1313-186e-49fc-9a74-4c14f203e671")
-	)
-	(wire
-		(pts
-			(xy 76.19999999999999 71.11999999999999) (xy 73.66 71.12)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "c32463d7-9000-48a2-ab3a-321ffa98218c")
-	)
-	(wire
-		(pts
-			(xy 127.0 116.83999999999999) (xy 129.54 116.84)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "b917fcdc-6a31-49ab-ab7a-c6c6c25e85d4")
-	)
-	(wire
-		(pts
-			(xy 127.0 119.38) (xy 129.54 119.38)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "32e8c543-bfb0-4ac5-9fc6-1c064b4380cf")
-	)
-	(wire
-		(pts
-			(xy 127.0 99.05999999999999) (xy 129.54 99.06)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "ea073ab4-a70c-4825-a045-1f3898367c25")
-	)
-	(wire
-		(pts
-			(xy 127.0 86.36) (xy 129.54 86.36)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "4e52cf54-da68-4100-b4a0-ff881e64534c")
-	)
-	(wire
-		(pts
-			(xy 127.0 137.16) (xy 129.54 137.16)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "4473b77c-0f35-4a7c-b33b-6f75af3018b5")
-	)
-	(wire
-		(pts
-			(xy 127.0 101.6) (xy 129.54 101.6)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "f57b1ab0-2a8e-4460-9695-6155638a57a5")
-	)
-	(wire
-		(pts
-			(xy 127.0 104.14) (xy 129.54 104.14)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "83f1acba-2cbc-4388-a450-4a01d4ca0c74")
-	)
-	(wire
-		(pts
-			(xy 127.0 106.67999999999999) (xy 129.54 106.68)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "0ffa00cf-ec10-467a-aad5-f1b6e730641d")
-	)
-	(wire
-		(pts
-			(xy 127.0 109.22) (xy 129.54 109.22)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "ec92a7a8-7eeb-4851-9049-91985ab26090")
-	)
-	(wire
-		(pts
-			(xy 127.0 111.75999999999999) (xy 129.54 111.76)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "bbe5295a-7ec0-4904-8e9a-c57732011e95")
-	)
-	(wire
-		(pts
-			(xy 127.0 114.3) (xy 129.54 114.3)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "5ba649dd-4b37-4a3a-b892-9a25f6395f1c")
-	)
-	(wire
-		(pts
-			(xy 127.0 71.11999999999999) (xy 129.54 71.12)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "153d401d-db8a-42e4-b154-8864680c3565")
-	)
-	(wire
-		(pts
-			(xy 127.0 68.57999999999998) (xy 129.54 68.58)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "0e64f55d-d01e-4cc1-9f43-9189054b6ad7")
-	)
-	(wire
-		(pts
-			(xy 127.0 142.24) (xy 129.54 142.24)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "b66b6f23-e84b-4259-bd0b-6affcc4b1568")
-	)
-	(wire
-		(pts
-			(xy 127.0 134.62) (xy 129.54 134.62)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "9eed2233-b42c-4f0b-8575-83ee7961a647")
-	)
-	(wire
-		(pts
-			(xy 127.0 78.74) (xy 129.54 78.74)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "b40eb570-8aa4-40a3-a65d-5b2dd78bd414")
-	)
-	(wire
-		(pts
-			(xy 127.0 124.46) (xy 129.54 124.46)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "aa873dbc-4676-4cdb-95a7-bac10b4efade")
-	)
-	(wire
-		(pts
-			(xy 127.0 127.0) (xy 129.54 127.0)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "ffd30f4d-8fb2-428a-b8f3-7ff3fdead7bf")
-	)
-	(wire
-		(pts
-			(xy 127.0 129.54) (xy 129.54 129.54)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "1c3097fc-f4d3-482e-96a0-fbf20c5ee444")
-	)
-	(wire
-		(pts
-			(xy 127.0 132.07999999999998) (xy 129.54 132.08)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "a9a19ccd-f9c2-46d1-87ba-f1b13bc1059b")
-	)
-	(wire
-		(pts
-			(xy 76.19999999999999 78.74) (xy 73.66 78.74)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "d319389d-0cdc-454c-9f4f-54fcf5a48943")
-	)
-	(wire
-		(pts
-			(xy 76.19999999999999 81.28) (xy 73.66 81.28)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "251602f7-ab96-430e-98b0-0c86f731d5fd")
-	)
-	(wire
-		(pts
-			(xy 76.19999999999999 83.82) (xy 73.66 83.82)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "5ee32fa9-f004-4a35-9fc4-176702a3b2e8")
-	)
-	(wire
-		(pts
-			(xy 76.19999999999999 86.36) (xy 73.66 86.36)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "c5a0a656-b01e-43dd-8b3b-e22cb8736279")
-	)
-	(wire
-		(pts
-			(xy 127.0 83.82) (xy 129.54 83.82)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "66a3f43f-0fe6-48ab-af68-ec3bc6029f8f")
-	)
-	(wire
-		(pts
-			(xy 127.0 81.28) (xy 129.54 81.28)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "5e7c0b2e-e029-46bb-8652-d4b6dca1f013")
-	)
-	(wire
-		(pts
-			(xy 127.0 63.49999999999999) (xy 129.54 63.5)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "29c28475-68d6-4f43-bdd8-1576ac9d2d7c")
-	)
-	(wire
-		(pts
-			(xy 127.0 60.959999999999994) (xy 129.54 60.96)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "a8fcfaba-08ce-453d-8d6e-71b5809f4cbf")
-	)
-	(junction
-		(at 102.87 55.88)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "ec24d40c-ee14-42b6-a2df-c9d452df2a04")
-	)
-	(symbol
-		(lib_id "power:PWR_FLAG")
-		(at 210.82 132.08 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "c420d898-6713-48bc-bc8b-b2939773064a")
-		(property "Reference" "#FLG03"
-			(at 210.82 133.985 0)
+		(property "ki_keywords" "flag power"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
 			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
-		(property "Value" "PWR_FLAG"
-			(at 210.82 135.89 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
+		(symbol "PWR_FLAG_0_0"
+			(pin power_out line
+				(at 0 0 90)
+				(length 0)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
 				)
 			)
 		)
-		(property "Footprint" ""
-			(at 210.82 132.08 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
+		(symbol "PWR_FLAG_0_1"
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 1.27) (xy -1.016 1.905) (xy 0 2.54) (xy 1.016 1.905) (xy 0 1.27)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
-		(property "Datasheet" ""
-			(at 210.82 132.08 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Special symbol for telling ERC where power comes from"
-			(at 210.82 132.08 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "1828cfa2-2a90-40b3-aa64-3893f9652d19")
-		)
-		(instances
-			(project "esp32-hil-10inch-rack"
-				(path "/47f241a3-8dd5-49b5-9ec3-aa4e4f4e3d66/6f9eb8fb-70a9-421b-ac3d-b8b839fb52ae"
-					(reference "#FLG03")
-					(unit 1)
-				)
-			)
-		)
+		(embedded_fonts no)
 	)
-	(label "+3V3"
-		(at 210.82 134.62 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "4ac34098-6175-4f1a-8c2d-4637bcd603f4")
 	)
-	(wire
-		(pts
-			(xy 210.82 132.08) (xy 210.82 134.62)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "daf6a61b-7f52-4083-827b-a632a164ddd8")
+	(symbol (lib_id "Espressif_DevKits:ESP32-S3-DevKitC") (at 101.6 101.6 0) (unit 1)
+		(exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "3fb1dc28-93a0-4788-a4fd-2b564ed17e14")
+		(property "Reference" "U101" (at 101.6 97.78999999999999 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "ESP32-S3-DevKitC" (at 101.6 105.41 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "HIL_Rack:DevKitCarrier_ESP32-S3-DevKitC-1" (at 101.6 101.6 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 101.6 101.6 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "bbd94f64-e2fe-4d82-8ce5-7e6de8b0dda7"))
+		(pin "2" (uuid "8cce7dbe-bc6e-4c1e-a250-e10676462452"))
+		(pin "3" (uuid "7999db1f-9a90-455b-8523-81cac598d995"))
+		(pin "4" (uuid "d841ca0b-3e12-4ab2-9801-25f88d25065f"))
+		(pin "5" (uuid "c4b6ada4-aa59-4db9-baa4-8d7df03e3ec5"))
+		(pin "6" (uuid "8d7ecdf7-1508-4a56-9bbf-9f6f65dc98a5"))
+		(pin "7" (uuid "ab2abbc9-b403-4c09-acae-95fba96f0a84"))
+		(pin "8" (uuid "b623c8b7-ea0d-4a45-a333-fab18593a5ba"))
+		(pin "9" (uuid "1e0ba3a2-fc97-402e-a5cb-be060cce98f5"))
+		(pin "10" (uuid "30be6772-859b-49e5-a132-b5ca6f44b847"))
+		(pin "11" (uuid "3b208993-415e-4c39-b891-7830339b0165"))
+		(pin "12" (uuid "82da9d38-4c35-45ae-8638-1eef98c4e705"))
+		(pin "13" (uuid "18cd876d-cfc4-4d99-821f-c6c22e8633af"))
+		(pin "14" (uuid "7196d8bb-588f-4704-addf-1e81688094f7"))
+		(pin "15" (uuid "e65cfc56-019b-48a9-a877-1cec95e28255"))
+		(pin "16" (uuid "a376ce1c-03f9-4570-b36c-07a7202cf21f"))
+		(pin "17" (uuid "26daf945-7dce-4397-8744-79700b29d7a0"))
+		(pin "18" (uuid "dc75c6c3-5995-4c0a-a755-e296911147ed"))
+		(pin "19" (uuid "5d84eacc-254d-46ca-8860-62f22ff6eb9f"))
+		(pin "20" (uuid "3a1bf2e4-7f3e-4fca-9b3f-9d6fd94fdbd2"))
+		(pin "21" (uuid "e736f03d-942e-411a-b49b-9189e3ff5adc"))
+		(pin "22" (uuid "144324cd-3c66-4911-a28f-a2cf12e10514"))
+		(pin "23" (uuid "20708e28-8cdb-4688-bdf7-e972ead39196"))
+		(pin "24" (uuid "e1db774f-6a12-453a-9b7c-fa04581c3c8e"))
+		(pin "25" (uuid "70bdf3d0-f837-4b08-b0fa-d4e4932dee46"))
+		(pin "26" (uuid "197f860a-c913-4fef-aaa2-4c026bc6c81b"))
+		(pin "27" (uuid "99aa7ee2-e7f7-4339-8c3e-41f674cb7ae2"))
+		(pin "28" (uuid "d6c653c6-9fc2-4ea4-aa4d-e1b01780e374"))
+		(pin "29" (uuid "d13f9648-f207-4443-ba91-7c61638bfdd9"))
+		(pin "30" (uuid "c485a1cb-b3bc-4734-a69d-94e045355c6d"))
+		(pin "31" (uuid "368f7d83-7a04-449a-915b-4bfb51122bfa"))
+		(pin "32" (uuid "8df71c84-fe1b-4921-b6e6-f83d62ecd78c"))
+		(pin "33" (uuid "f46b549f-5852-4053-9aa9-920ee46d91e3"))
+		(pin "34" (uuid "77e41a13-6a83-4b58-affb-f3c474a7ec8d"))
+		(pin "35" (uuid "a88f0c03-2a4b-4268-bde3-4037263b2d12"))
+		(pin "36" (uuid "8edf58f9-9243-4b87-b168-5aa816f39fd1"))
+		(pin "37" (uuid "e31b0bde-b46c-4b63-b419-bad903772d2c"))
+		(pin "38" (uuid "b2ffd1c4-5636-4836-b53b-5b0d019e7d93"))
+		(pin "39" (uuid "80c5f6fa-d6ce-4bba-9926-e87bdbe9d851"))
+		(pin "40" (uuid "6f827443-3297-48d4-be9b-833097f8d91a"))
+		(pin "41" (uuid "c6b92b26-1524-4062-9767-b411f6ef747d"))
+		(pin "42" (uuid "78eb7000-fdbc-4748-87e4-8607ae745c4c"))
+		(pin "43" (uuid "b1b339bd-ccb9-41fb-84ea-19a8f2ebb41b"))
+		(pin "44" (uuid "87bcb13a-a818-4bd6-a5cd-be8d2f5bb9c4"))
+		(instances (project "esp32-hil-10inch-rack" (path "/47f241a3-8dd5-49b5-9ec3-aa4e4f4e3d66/6f9eb8fb-70a9-421b-ac3d-b8b839fb52ae" (reference "U101") (unit 1))))
 	)
-	(text "Carrier PCB for ESP32-S3-DevKitC-1 (v1.1), 42 x 69 mm, identical outline/holes for all carriers.\nU1 footprint = 2x 1x22 female sockets for the DevKit + 2x 1x22 breakout sockets (1:1, same pad numbers -> same net).\nSockets to order per board: 4x PinSocket 1x22 2.54 mm, 8.5 mm high. 4x M3 holes -> M3x11 standoffs to main board.\nJ1 is soldered on the BOTTOM side and plugs into the 1x04 socket of the main board slot.\nHeartbeat: GPIO21 -> HB (toggle: ~1 Hz idle, ~5 Hz test running, ~20 Hz error). AUX: GPIO47 (spare, to main MCU)."
-		(exclude_from_sim no)
-		(at 30 150 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "51deb386-4db4-4e48-9eeb-5f5ad8a291ef")
+	(wire (pts (xy 127.0 137.16) (xy 129.54 137.16)) (stroke (width 0) (type default)) (uuid "77a12b37-6bd3-4715-8090-9d4449cb8138"))
+	(label "GPIO46" (at 129.54 137.16 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "355448d5-dcc2-4ad3-9dac-a5677b63fc9e"))
+	(wire (pts (xy 127.0 111.76) (xy 129.54 111.76)) (stroke (width 0) (type default)) (uuid "d5e72fa8-0dd5-40ce-a7eb-5839c134f1ce"))
+	(label "GPIO13" (at 129.54 111.76 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "54a92672-1aa5-4f49-afc1-13cb258d2048"))
+	(wire (pts (xy 76.2 86.36) (xy 73.66 86.36)) (stroke (width 0) (type default)) (uuid "75477a20-4dc5-49c7-9101-c7bca50e6b1c"))
+	(label "GPIO42" (at 73.66 86.36 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "8f9ecd23-aee8-4e82-a6cc-7ce89e6313bd"))
+	(wire (pts (xy 127.0 83.82) (xy 129.54 83.82)) (stroke (width 0) (type default)) (uuid "ef2a5a5e-c433-4206-b503-fb4e87072eea"))
+	(label "GPIO2" (at 129.54 83.82 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "79aee6a3-e2f1-4218-9fe2-6f1f23361bf5"))
+	(wire (pts (xy 127.0 81.28) (xy 129.54 81.28)) (stroke (width 0) (type default)) (uuid "42a1eff0-1824-4f1c-a665-7a7721f76d34"))
+	(label "GPIO1" (at 129.54 81.28 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "36cc0e94-1abe-4ff2-829a-5ecc04c2ba12"))
+	(wire (pts (xy 127.0 63.5) (xy 129.54 63.5)) (stroke (width 0) (type default)) (uuid "109cde56-4ffb-4fee-8744-86ff3e0edb7c"))
+	(label "GPIO44" (at 129.54 63.5 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "6a82667e-99b6-4cc1-be33-5ca835bad805"))
+	(wire (pts (xy 127.0 60.96) (xy 129.54 60.96)) (stroke (width 0) (type default)) (uuid "592655d0-d0c6-4184-8fcf-6738f0aa80b6"))
+	(label "GPIO43" (at 129.54 60.96 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "6c2125e5-7b9f-4f76-b54a-2432c627c634"))
+	(wire (pts (xy 101.6 147.32) (xy 101.6 149.86)) (stroke (width 0) (type default)) (uuid "56bfe28a-cc12-4914-bd2e-5beebc4deb80"))
+	(label "GND" (at 101.6 149.86 270) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "17af9308-f262-4b01-b424-81397ed50160"))
+	(wire (pts (xy 102.87 55.88) (xy 102.87 53.34)) (stroke (width 0) (type default)) (uuid "94bd0d41-e1b4-4718-80a0-91510438a2d1"))
+	(label "+3V3" (at 102.87 53.34 90) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "aa2d1ae2-1b82-4636-bd13-d3fccc35c21c"))
+	(wire (pts (xy 76.2 60.96) (xy 73.66 60.96)) (stroke (width 0) (type default)) (uuid "888b9f17-13ba-4a3c-affb-a16f712c315a"))
+	(label "EN" (at 73.66 60.96 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "8e9422d4-1096-4bf7-8dac-3dd954e33c2c"))
+	(wire (pts (xy 127.0 88.9) (xy 129.54 88.9)) (stroke (width 0) (type default)) (uuid "408a255a-a966-4a49-af54-ce4e76c3d88b"))
+	(label "GPIO4" (at 129.54 88.9 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "a82c4448-3608-4e43-a635-afc737410934"))
+	(wire (pts (xy 127.0 91.44) (xy 129.54 91.44)) (stroke (width 0) (type default)) (uuid "525e5f7c-362a-42bf-9af4-cc03a3a1af14"))
+	(label "GPIO5" (at 129.54 91.44 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "ff24505c-87eb-400c-9800-6730cbd37635"))
+	(wire (pts (xy 127.0 93.98) (xy 129.54 93.98)) (stroke (width 0) (type default)) (uuid "7d0a0f43-b24e-4b62-8656-7a48e52b6bc4"))
+	(label "GPIO6" (at 129.54 93.98 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "65d9be02-69ac-4dd1-8337-85c755cf9d3d"))
+	(wire (pts (xy 127.0 96.52) (xy 129.54 96.52)) (stroke (width 0) (type default)) (uuid "917cce12-5481-4daa-9281-60b21fa616a9"))
+	(label "GPIO7" (at 129.54 96.52 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "29b336b0-e3f0-4f2f-866b-4746cd13ea89"))
+	(wire (pts (xy 76.2 68.58) (xy 73.66 68.58)) (stroke (width 0) (type default)) (uuid "4975e4a1-2959-4c72-a3f7-cfcf75d8230d"))
+	(label "GPIO15" (at 73.66 68.58 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "1bceb36f-9ed2-4445-b08d-83b5cfb9de46"))
+	(wire (pts (xy 76.2 71.12) (xy 73.66 71.12)) (stroke (width 0) (type default)) (uuid "9d2320d6-e4b5-409e-81b1-f458389a05f3"))
+	(label "GPIO16" (at 73.66 71.12 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "9753e96d-454e-452a-844c-50a1ceaba33f"))
+	(wire (pts (xy 127.0 116.84) (xy 129.54 116.84)) (stroke (width 0) (type default)) (uuid "45a01a4b-8817-410a-9f6f-6057a9880b5b"))
+	(label "GPIO17" (at 129.54 116.84 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "9fd89e2d-838c-4c1c-8f8b-4e1dcf74c4dd"))
+	(wire (pts (xy 127.0 119.38) (xy 129.54 119.38)) (stroke (width 0) (type default)) (uuid "626910a3-fb00-4174-a2de-6bfba9fbe610"))
+	(label "GPIO18" (at 129.54 119.38 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "607bbc20-4ebc-40b1-9c23-aee5af40e817"))
+	(wire (pts (xy 127.0 99.06) (xy 129.54 99.06)) (stroke (width 0) (type default)) (uuid "24c667fa-7cf4-4571-88df-a2524780decd"))
+	(label "GPIO8" (at 129.54 99.06 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "d47a9337-99ae-48c2-a71e-f737e3766934"))
+	(wire (pts (xy 127.0 86.36) (xy 129.54 86.36)) (stroke (width 0) (type default)) (uuid "e0e859b0-5c13-428b-879e-0a4f0d44e654"))
+	(label "GPIO3" (at 129.54 86.36 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "bb4071c0-f879-43e6-80ae-76e23f5c6d18"))
+	(wire (pts (xy 127.0 101.6) (xy 129.54 101.6)) (stroke (width 0) (type default)) (uuid "c2274369-6f12-47cb-a221-487b5bc2a382"))
+	(label "GPIO9" (at 129.54 101.6 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "bc7ecdb2-b887-4c7c-af11-38c3f7b7e7b9"))
+	(wire (pts (xy 127.0 104.14) (xy 129.54 104.14)) (stroke (width 0) (type default)) (uuid "c3b55d37-91d0-4e4e-93b9-d77399a96d3d"))
+	(label "GPIO10" (at 129.54 104.14 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "95821084-3b7d-49db-b224-e7887461f2e9"))
+	(wire (pts (xy 127.0 106.68) (xy 129.54 106.68)) (stroke (width 0) (type default)) (uuid "7fb07fcf-c016-46f2-b6e5-69b250d546a3"))
+	(label "GPIO11" (at 129.54 106.68 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "639978d0-0e61-461f-872c-cab2eb92ef9c"))
+	(wire (pts (xy 127.0 109.22) (xy 129.54 109.22)) (stroke (width 0) (type default)) (uuid "42e2b055-c822-4f76-ad84-bede86750590"))
+	(label "GPIO12" (at 129.54 109.22 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "b53f9214-3d0d-4f0c-bc6c-a7e878726335"))
+	(wire (pts (xy 127.0 114.3) (xy 129.54 114.3)) (stroke (width 0) (type default)) (uuid "b81868d5-33dc-4423-b6c1-d98426486f70"))
+	(label "GPIO14" (at 129.54 114.3 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "5e7c90f3-3d9a-4987-a316-01630f764d09"))
+	(wire (pts (xy 100.33 55.88) (xy 100.33 53.34)) (stroke (width 0) (type default)) (uuid "860ff9b0-1408-4cbf-b244-67ce263c9bdf"))
+	(label "+5V" (at 100.33 53.34 90) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "01d440c5-b7c5-40fe-9fb9-7734891a051c"))
+	(wire (pts (xy 127.0 71.12) (xy 129.54 71.12)) (stroke (width 0) (type default)) (uuid "2a590902-90c4-49b3-b769-6707b3e0b5cb"))
+	(label "GPIO19" (at 129.54 71.12 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "b234218f-5598-4b2e-9b9f-c2e6eb8532d2"))
+	(wire (pts (xy 127.0 68.58) (xy 129.54 68.58)) (stroke (width 0) (type default)) (uuid "3e8f8df0-ef5f-4717-b652-f072da5d6c0c"))
+	(label "GPIO20" (at 129.54 68.58 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "99117e3d-e073-4609-91fd-14d8ab18cff2"))
+	(wire (pts (xy 127.0 121.92) (xy 129.54 121.92)) (stroke (width 0) (type default)) (uuid "5e293f96-c48a-435a-b5e5-ccc77131dddd"))
+	(label "HB" (at 129.54 121.92 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "1dda769c-5aea-4ec7-bf4d-34923194a562"))
+	(wire (pts (xy 127.0 139.7) (xy 129.54 139.7)) (stroke (width 0) (type default)) (uuid "b6620b18-8a77-4a16-837e-cee5b327d902"))
+	(label "AUX" (at 129.54 139.7 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "ae637cf1-29de-4edf-b27e-fba94237fcd3"))
+	(wire (pts (xy 127.0 142.24) (xy 129.54 142.24)) (stroke (width 0) (type default)) (uuid "e07e0a10-8ce1-4f63-8c30-fd53e6170c71"))
+	(label "GPIO48" (at 129.54 142.24 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "aa3a340b-53e1-4c76-a8cc-9cad3ee6c85e"))
+	(wire (pts (xy 127.0 134.62) (xy 129.54 134.62)) (stroke (width 0) (type default)) (uuid "c3bb7daf-3484-4d38-b961-79b26ee599a0"))
+	(label "GPIO45" (at 129.54 134.62 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "fdb15352-94c0-42d7-9800-eb2c0ed93124"))
+	(wire (pts (xy 127.0 78.74) (xy 129.54 78.74)) (stroke (width 0) (type default)) (uuid "c96a03a2-b031-42c1-89d4-5b2928900741"))
+	(label "GPIO0" (at 129.54 78.74 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "8e6cc776-64ab-4a7c-a6d5-42a11274a5cf"))
+	(wire (pts (xy 127.0 124.46) (xy 129.54 124.46)) (stroke (width 0) (type default)) (uuid "e5f28dc8-2fec-47dc-8d6c-19bf04899fef"))
+	(label "GPIO35" (at 129.54 124.46 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "342fe875-7cb0-49e7-a6f6-3fa1bb3ecfc2"))
+	(wire (pts (xy 127.0 127.0) (xy 129.54 127.0)) (stroke (width 0) (type default)) (uuid "6885cfd8-0d97-4407-8cac-46f6e0d31132"))
+	(label "GPIO36" (at 129.54 127.0 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "bf5dc9d5-53d9-405d-a56e-f0c2021042cb"))
+	(wire (pts (xy 127.0 129.54) (xy 129.54 129.54)) (stroke (width 0) (type default)) (uuid "bd26a0e2-ed1d-43ef-b460-3f973cbfdf5a"))
+	(label "GPIO37" (at 129.54 129.54 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "61eff158-2ac5-4f67-ab60-61371e088ea5"))
+	(wire (pts (xy 127.0 132.08) (xy 129.54 132.08)) (stroke (width 0) (type default)) (uuid "8b561758-d8a6-4507-adf1-a9bde3dd6298"))
+	(label "GPIO38" (at 129.54 132.08 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "60a815ef-e2ce-4692-b165-fc8aa6c4c117"))
+	(wire (pts (xy 76.2 78.74) (xy 73.66 78.74)) (stroke (width 0) (type default)) (uuid "de4b44b1-5568-46b9-b15a-6005ba53dad9"))
+	(label "GPIO39" (at 73.66 78.74 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "72c476d4-86c6-4bcf-be45-c8c718eda35b"))
+	(wire (pts (xy 76.2 81.28) (xy 73.66 81.28)) (stroke (width 0) (type default)) (uuid "cb9b1122-3557-41b1-832f-29217bfd96f7"))
+	(label "GPIO40" (at 73.66 81.28 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "6f11967c-869a-4c1f-9134-1ea3e0547958"))
+	(wire (pts (xy 76.2 83.82) (xy 73.66 83.82)) (stroke (width 0) (type default)) (uuid "5dadc771-4435-48ec-b12f-fb12e63c7fda"))
+	(label "GPIO41" (at 73.66 83.82 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "9f841e3e-2e30-404d-9ad9-bf8f5c8703ea"))
+	(symbol (lib_id "Connector:Conn_01x06_Pin") (at 180.34 101.6 0) (unit 1)
+		(exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "72f9da35-24fe-4fe4-863e-73f462a863c5")
+		(property "Reference" "J101" (at 180.34 97.78999999999999 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "B2B 1x06 male (bottom)" (at 180.34 105.41 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical" (at 180.34 101.6 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 180.34 101.6 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "6ca886af-0847-44da-9894-1ab7050af9a6"))
+		(pin "2" (uuid "07d9a43f-21bb-46ed-9076-15fcb03234b6"))
+		(pin "3" (uuid "e2e66399-ca48-499f-902c-6ec0effd61d4"))
+		(pin "4" (uuid "015523e1-ff34-456c-8c68-bf3cf370ea2f"))
+		(pin "5" (uuid "b779bd7e-ed32-4540-8205-7ba81b8c339e"))
+		(pin "6" (uuid "53d5619d-0d24-4d9c-891c-2ced0a04a3a4"))
+		(instances (project "esp32-hil-10inch-rack" (path "/47f241a3-8dd5-49b5-9ec3-aa4e4f4e3d66/6f9eb8fb-70a9-421b-ac3d-b8b839fb52ae" (reference "J101") (unit 1))))
 	)
-	(sheet_instances
-		(path "/"
-			(page "1")
-		)
+	(wire (pts (xy 185.42 96.52) (xy 187.96 96.52)) (stroke (width 0) (type default)) (uuid "2be0bcfa-1acf-4ed3-83f4-91c5f42234db"))
+	(label "+5V" (at 187.96 96.52 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "e26b30d5-320e-494f-b293-2f6ca6536d90"))
+	(wire (pts (xy 185.42 99.06) (xy 187.96 99.06)) (stroke (width 0) (type default)) (uuid "38af422c-9094-48d3-ba79-c6482d38b1f6"))
+	(label "GND" (at 187.96 99.06 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "a4ae2d6c-edb4-4bbc-b674-39cac035c9fe"))
+	(wire (pts (xy 185.42 101.6) (xy 187.96 101.6)) (stroke (width 0) (type default)) (uuid "1099a5e0-2b63-40cb-a42d-8c4bd04bba7d"))
+	(label "HB" (at 187.96 101.6 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "20d9e8bc-d382-4c89-afec-ab1802f96055"))
+	(wire (pts (xy 185.42 104.14) (xy 187.96 104.14)) (stroke (width 0) (type default)) (uuid "915ec9fd-e615-4bc3-99b6-69af95b90f2d"))
+	(label "AUX" (at 187.96 104.14 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "bba423ae-1758-4845-b64e-fa4859527b8a"))
+	(wire (pts (xy 185.42 106.68) (xy 187.96 106.68)) (stroke (width 0) (type default)) (uuid "c1271788-93f0-4cfa-a6e2-497042f5074e"))
+	(label "EN" (at 187.96 106.68 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "cb628a38-c6f0-4178-9d25-005ff484a199"))
+	(wire (pts (xy 185.42 109.22) (xy 187.96 109.22)) (stroke (width 0) (type default)) (uuid "52379f0e-c496-4dc3-be9a-5b4271319873"))
+	(label "GPIO0" (at 187.96 109.22 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "4979e5c1-155c-47a8-8ad2-2e97dbf2560b"))
+	(symbol (lib_id "power:PWR_FLAG") (at 180.34 132.08 0) (unit 1)
+		(exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "0b2d8907-bd5a-41e0-a071-1839b6b4b0a9")
+		(property "Reference" "#FLG11" (at 180.34 128.27 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "PWR_FLAG" (at 180.34 135.89000000000001 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 180.34 132.08 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 180.34 132.08 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "388c403e-28fc-4c52-a938-c7fa5c60c74c"))
+		(instances (project "esp32-hil-10inch-rack" (path "/47f241a3-8dd5-49b5-9ec3-aa4e4f4e3d66/6f9eb8fb-70a9-421b-ac3d-b8b839fb52ae" (reference "#FLG11") (unit 1))))
 	)
+	(wire (pts (xy 180.34 132.08) (xy 180.34 134.62)) (stroke (width 0) (type default)) (uuid "d8e430ba-5f3b-4142-ae76-08300302f593"))
+	(label "+5V" (at 180.34 134.62 270) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "89b7d170-ce82-474c-aba1-2c52af609c86"))
+	(symbol (lib_id "power:PWR_FLAG") (at 195.58 132.08 0) (unit 1)
+		(exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "fed717a5-28c7-4446-87c4-1bc6b6af7f2a")
+		(property "Reference" "#FLG12" (at 195.58 128.27 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "PWR_FLAG" (at 195.58 135.89000000000001 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 195.58 132.08 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 195.58 132.08 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "93506feb-badd-4e3f-9eaf-d54f34586ad4"))
+		(instances (project "esp32-hil-10inch-rack" (path "/47f241a3-8dd5-49b5-9ec3-aa4e4f4e3d66/6f9eb8fb-70a9-421b-ac3d-b8b839fb52ae" (reference "#FLG12") (unit 1))))
+	)
+	(wire (pts (xy 195.58 132.08) (xy 195.58 134.62)) (stroke (width 0) (type default)) (uuid "8796d176-3bc0-4990-af4e-8c64db4cc661"))
+	(label "GND" (at 195.58 134.62 270) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "7e0468ca-de6e-4ecd-987a-412b779bfc6a"))
+	(symbol (lib_id "power:PWR_FLAG") (at 210.82 132.08 0) (unit 1)
+		(exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "4f2f5f50-d6bb-4b89-bb80-a3478e392d9c")
+		(property "Reference" "#FLG13" (at 210.82 128.27 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "PWR_FLAG" (at 210.82 135.89000000000001 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 210.82 132.08 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 210.82 132.08 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "c74ce636-5fdb-49e2-be90-d38939bfa8b7"))
+		(instances (project "esp32-hil-10inch-rack" (path "/47f241a3-8dd5-49b5-9ec3-aa4e4f4e3d66/6f9eb8fb-70a9-421b-ac3d-b8b839fb52ae" (reference "#FLG13") (unit 1))))
+	)
+	(wire (pts (xy 210.82 132.08) (xy 210.82 134.62)) (stroke (width 0) (type default)) (uuid "f399cac0-e13c-4af6-aac8-4c4616e35450"))
+	(label "+3V3" (at 210.82 134.62 270) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "504ee3f9-0364-4731-bffc-e5698f5e915d"))
+	(text "HIL carrier for: ESP32-S3-DevKitC-1\nB2B header J101 (bottom side, to main board slot socket): 1 +5V, 2 GND, 3 HB = GPIO21 (heartbeat), 4 AUX = GPIO47, 5 EN, 6 BOOT = GPIO0\nBreakout sockets next to the DevKit sockets are part of the footprint (same pad numbers)." (at 30.48 30.48 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "566e4513-7f63-4aaa-8c44-ff703e8f732b"))
+	(sheet_instances (path "/" (page "1")))
+	(embedded_fonts no)
 )

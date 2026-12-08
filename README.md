@@ -12,7 +12,7 @@ behind the boards. A status RGB LED per slot is visible through the front panel.
  │ ┌──────────────┴───── main board 214×95 ─────────────┐   ┌─────────┐ │
  │ │   LED        LED        LED        LED                 │   │ UGREEN  │ │
  │ │ [carrier]  [carrier]  [carrier]  [carrier]           │   │ PSU/hub │ │
- │ │  MCU, LDO, SWD, UART, USB-C (opt.)                   │   └─────────┘ │
+ │ │  ESP32-S3 module, LDO, UART, USB-C, I²C/exp. header  │   └─────────┘ │
  │ └──────────────────────────────────────────────────────┘   bracket    │
  └──────────────────────────────────────────────────────────────────────┘
 ```
@@ -43,8 +43,8 @@ behind the boards. A status RGB LED per slot is visible through the front panel.
 * 2 × female socket rows for the DevKit and, one pitch further out,
   2 × breakout socket rows wired 1:1 (silkscreen shows the GPIO numbers).
 * 4 × M3 holes (between the DevKit rows, under the DevKit) → M3 × 11 mm F-F standoffs.
-* 1 × 4 pin header **on the bottom side**, plugs into the 1 × 4 socket of the main-board
-  slot: `5V, GND, HB, AUX`. 8.5 mm socket + 2.5 mm header plastic = 11 mm → standoff height.
+* 1 × 6 pin header **on the bottom side**, plugs into the 1 × 6 socket of the main-board
+  slot: `5V, GND, HB, AUX, EN, BOOT` (BOOT = GPIO0 on S3/ESP32/PICO, GPIO9 on C6/C3/H2/C2). 8.5 mm socket + 2.5 mm header plastic = 11 mm → standoff height.
   This is the cheapest robust board-to-board link (two standard 2.54 mm parts, < 0.20 €).
 
 | Board | Fits DevKit | HB (heartbeat) | AUX (spare) | Sockets (rows) |
@@ -67,14 +67,37 @@ New DevKit type: add it to `libs/tools/gen_hil_footprints.py` (geometry + labels
 (symbol, if not in the Espressif library: extend `gen_carrier_sheets.py`), then the workflow below.
 
 ### Main board (214 × 95 mm)
-* 4 slots (53.5 mm pitch, 6.5 mm between the 47 mm carriers): 1 × 4 socket, 4 standoff holes, Schottky diode-OR of each slot's 5 V
-  (the board runs as soon as any DevKit is powered; optional USB-C 5 V input as well).
-* CH32V003F4P6 reads the 4 heartbeat inputs (PC4/PA2 spare for a 5th) (1 k series, 100 k pull-down) and drives a
-  chain of 4 × WS2812B through a 74AHCT1G125 level shifter (3.3 V → 5 V).
-* SWD header (WCH-LinkE, 1-wire SWIO) and a 3.3 V UART header (status output to a host).
+* 4 slots (53.5 mm pitch, 6.5 mm between the 47 mm carriers): 1 × 6 socket, 4 standoff holes, Schottky diode-OR of each slot's 5 V
+  (the board runs as soon as any DevKit is powered, or from the USB-C port).
+* **Bench MCU: ESP32-S3-WROOM-1-N8** (U1, hand-solderable footprint `HIL_Rack:ESP32-S3-WROOM-1_HandSolder`:
+  edge pads lengthened to 2.5 mm, ground pad soldered through a 1.4 mm hole from the bottom – no reflow oven needed).
+  Intended for ESPHome → Home Assistant (slot status, LED control) and/or a custom firmware.
+  Sits at the rear edge between slots 2 and 3, antenna overhanging the back edge (no copper under it).
+  * per slot: HB input (1 k series, 100 k pull-down), AUX (1 k), and **EN / BOOT outputs (1 k)** to reset
+    or put the DevKit into download mode (open-drain style: drive low, otherwise input).
+  * 4 × WS2812B via 74AHCT1G125 level shifter (3.3 V → 5 V), AP2112K-3.3 LDO.
+  * USB-C (GCT USB4085, through-hole) on the native USB of the S3 → flashing/console, plus 5 V input.
+  * UART0 header (TX/RX/GND) as flashing fallback, EN + BOOT push buttons.
+  * expansion header `3V3, GND, SDA, SCL, IO47, IO48` (4.7 k I²C pull-ups) for sensors (current/temperature).
 * 5 rectangular cut-outs for the snap legs of the light guide, 8 M3 holes to the tray.
+* All passives 0805, diodes SOD-123, ICs SOT-23-5 → everything hand-solderable.
 
-### Status LED protocol (firmware for the CH32V003 not part of this repo yet)
+| Function | ESP32-S3 GPIO (slot 1…4) |
+|---|---|
+| HB in | IO4, IO5, IO6, IO7 |
+| AUX | IO15, IO16, IO17, IO18 |
+| EN out | IO8, IO9, IO10, IO11 |
+| BOOT out | IO12, IO13, IO14, IO21 |
+| WS2812B data | IO38 |
+| I²C SDA / SCL | IO1 / IO2 |
+| expansion | IO47, IO48 |
+| USB D− / D+ | IO19 / IO20 |
+| UART0 | TXD0 / RXD0 |
+
+Strapping pins IO0 (BOOT button), IO3, IO45, IO46 and the octal-PSRAM pins IO35–37 are unused
+(IO35–37 stay free so an N8R8 module also works).
+
+### Status LED protocol (bench firmware not part of this repo yet)
 | DevKit heartbeat on HB | LED |
 |---|---|
 | toggling ~1 Hz | green (online, idle) |

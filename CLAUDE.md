@@ -10,7 +10,8 @@ ESP32 HIL test bench: 10" rack, **1U**, **4 slots**. Design overview, BOM and pr
   FreeCAD GUI: MCP Addon workbench → "Start RPC Server"; after a FreeCAD restart it must be started again).
 - Freerouting 2.6.0 jar at `~/.kicad-mcp/freerouting.jar`, runs via Docker (`eclipse-temurin:25-jre`).
 - JLCPCB parts DB of the kicad MCP was **not** downloaded (400 MB). LCSC numbers in the schematic were
-  set from memory – verify before ordering; U3 (74AHCT1G125) and J6 (USB-C 6P) have none.
+  set from memory – verify before ordering; U1 (ESP32-S3-WROOM-1-N8), U3 (74AHCT1G125), J6 (GCT USB4085)
+  and the slot sockets have none.
 
 ## Single sources of truth – keep in sync
 | Value | Where |
@@ -42,7 +43,10 @@ ESP32 HIL test bench: 10" rack, **1U**, **4 slots**. Design overview, BOM and pr
    Root sheet → `main_board` + `carrier_<key>` sheets. Nets are sheet-local on purpose (no global
    power symbols) so the boards never share nets. S3/C6 sheets were drawn with the MCP; the other
    carrier sheets and `libs/HIL_DevKits.kicad_sym` come from `scripts/gen_carrier_sheets.py`
-   (only creates sheets that are missing – delete a sheet file + its root block to regenerate it).
+   (only creates sheets that are missing; `--force` rewrites all, keeping the root-block UUIDs).
+   **`main_board.kicad_sch` is generated** by `scripts/gen_main_sheet.py` (parts, nets and GPIO map are
+   Python data; helper module `scripts/schgen.py` = symbol loading + label-stub placement). Edit the
+   script, not the sheet – re-running overwrites manual changes. LCSC fields are carried over by (value, footprint).
 2. `sync_schematic_to_board` (MCP) with `deleteUnusedFootprints`.
 3. `python3 kicad/scripts/place_boards.py` – re-places everything, redraws outlines, re-adds
    board-only footprints (holes, clip slots). **Strips all tracks and zones.**
@@ -78,11 +82,19 @@ ESP32 HIL test bench: 10" rack, **1U**, **4 slots**. Design overview, BOM and pr
 - **Hidden `power_in` pins in Espressif symbols** (e.g. C3-DevKitM-1) create implicit global nets
   ("5V", "3V3") that override sheet labels; `gen_carrier_sheets.py` turns them passive in the embedded copy.
 - Expected DRC also: `starved_thermal` on a few carrier GND pads (cosmetic), a few `text_height`
-  (0.7 mm B2B/SWD header labels).
+  (0.7 mm B2B header labels).
 - Breakout labels: 1.0 mm text, 2.0 mm from the pad centre (`LABEL_DX`) – closer and the plugged
   socket body (±1.27 mm) covers them. Carriers are 47 mm wide for that (6.5 mm gap at 53.5 mm pitch).
 - Footprint changes with the same lib ID are **not** pulled in by `sync_schematic_to_board`: strip the
   footprints (e.g. `U[1-7]01`) from the .kicad_pcb text first, then sync (re-adds them with nets).
+- **Git LFS in worktrees**: a fresh worktree has only LFS pointer files (STEP models, FCStd, out/*).
+  `kicad-cli` then fails on DevKit models ("Cannot identify actual file type") – run `git lfs pull` first.
+- `kicad/route/` is not in git; `mkdir -p kicad/route` before splitting.
+- Bench MCU footprint `HIL_Rack:ESP32-S3-WROOM-1_HandSolder` is generated from the stock KiCad one by
+  `libs/tools/gen_module_handsolder.py` (longer pads, EPAD via a 1.4 mm hole for soldering from the bottom).
+  J6 (USB4085) has a 0.12 mm local clearance (set in `place_boards.py`) – its contacts are 0.15 mm apart.
+- Main-board part placement for U1/LDO/buttons/headers is hard-coded in the "rear strip" block of
+  `place_boards.py`. U1 overhangs the back edge with its antenna on purpose (keepout in the footprint).
 - **Never reuse `name` inside `main()` of `hil_rack.py`** – it is the save filename (a loop variable once
   saved the assembly as `carrier_c2.FCStd`). After a GUI build check `doc.FileName`.
 - DevKit models with colours: run `libs/tools/gen_devkit_models_fc.py` in the **GUI** (ImportGui);
@@ -91,7 +103,8 @@ ESP32 HIL test bench: 10" rack, **1U**, **4 slots**. Design overview, BOM and pr
   `pdftotext -bbox` on PCB-layout PDFs gives pad positions).
 
 ## Open items / decisions not made yet
-- CH32V003 firmware (heartbeat rate → LED state, UART status) does not exist yet.
+- Bench firmware for the ESP32-S3 (ESPHome yaml or ESP-IDF: heartbeat rate → LED state, EN/BOOT
+  control per slot, HA entities) does not exist yet. GPIO map: README → Main board.
 - UGREEN device: only dims known (102×30×10, ports on a long thin face, cable exits left). Port count
   (4) and port type in the dummy are guesses.
 - Rack rail opening assumed 222 mm (tray 218 mm wide).

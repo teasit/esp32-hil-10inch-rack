@@ -36,8 +36,10 @@ GAP_X = [(a + b) / 2 for a, b in zip(SLOT_CX, SLOT_CX[1:])]   # between carriers
 CARRIER_Y0 = 15.0                    # main y of carrier local y=0 (DevKit pin-1 row)
 CAR_CX = 11.43                       # carrier centre x (local) = middle of the DevKit rows
 CAR_HOLES = [(5.08, 0.0), (17.78, 0.0), (5.08, 63.0), (17.78, 63.0)]
-B2B_Y = 57.0                         # local y of the 1x04 board-to-board header
-B2B_X1 = CAR_CX - 3 * 2.54 / 2       # local x of pin 1
+B2B_Y = 57.0                         # local y of the 1x06 board-to-board header
+B2B_N = 6                            # 5V GND HB AUX EN BOOT
+B2B_X1 = CAR_CX - (B2B_N - 1) * 2.54 / 2   # local x of pin 1
+B2B_LAST = str(B2B_N)
 LED_Y = 6.0
 CLIP_Y = 9.5
 CLIP_X = [SLOT_CX[0] - 10.4] + [cx + 10.4 for cx in SLOT_CX]
@@ -139,8 +141,8 @@ for c in CARRIERS:
     place(uref, C(0, 0))
     # B2B male header on the bottom, pins along +x: pin1 at B2B_X1
     place_pad(jref, "1", C(B2B_X1, B2B_Y), rot=90, back=True)
-    p4 = ToMM(pad_pos(jref, "4"))
-    if abs(p4[0] - (o[0] + B2B_X1 + 3 * 2.54)) > 0.01:
+    p4 = ToMM(pad_pos(jref, B2B_LAST))
+    if abs(p4[0] - (o[0] + B2B_X1 + (B2B_N - 1) * 2.54)) > 0.01:
         place_pad(jref, "1", C(B2B_X1, B2B_Y), rot=-90, back=True)
     outline(o[0] + CAR_X0, o[1] + CAR_Y0, o[0] + CAR_X1, o[1] + CAR_Y1)
     pre = c["ref"]
@@ -149,8 +151,8 @@ for c in CARRIERS:
     text(f"HIL carrier {c['key'].upper()}", C(CAR_CX, 60.6), 1.0)
     for k, line in enumerate(label.split(", ")):     # under the DevKit, between the socket rows
         text(line, C(CAR_CX, 28.0 + 1.6 * k), 0.8)
-    text("HB  AUX  5V  GND", C(CAR_CX, 59.3), 0.8, pcbnew.B_SilkS)
-    text("5V GND HB AUX", C(CAR_CX, 54.6), 0.7)
+    text("BT EN AUX HB GND 5V", C(CAR_CX, 59.3), 0.8, pcbnew.B_SilkS)   # seen from the bottom: pin 1 right
+    text("5V GND HB AUX EN BT", C(CAR_CX, 54.6), 0.7)
 
 # ---------------------------------------------------------------- main board
 outline(MAIN_O[0], MAIN_O[1], MAIN_O[0] + MAIN_W, MAIN_O[1] + MAIN_H)
@@ -165,7 +167,7 @@ for n in range(N_SLOTS):
     cx = SLOT_CX[N_SLOTS - 1 - n]   # slot 1 = rightmost in KiCad = leftmost seen from the rack front
     # B2B socket: same pin positions as the carrier header (looked at from the top)
     place_pad(f"J{n + 1}", "1", S(cx, B2B_X1, B2B_Y), rot=90)
-    if abs(ToMM(pad_pos(f"J{n + 1}", "4"))[0] - ToMM(S(cx, B2B_X1 + 3 * 2.54, 0))[0]) > 0.01:
+    if abs(ToMM(pad_pos(f"J{n + 1}", B2B_LAST))[0] - ToMM(S(cx, B2B_X1 + (B2B_N - 1) * 2.54, 0))[0]) > 0.01:
         place_pad(f"J{n + 1}", "1", S(cx, B2B_X1, B2B_Y), rot=-90)
     for hx, hy in CAR_HOLES:
         new_fp(KICAD_FP / "MountingHole.pretty", "MountingHole_3.2mm_M3", f"H{hole_i}", S(cx, hx, hy),
@@ -174,12 +176,15 @@ for n in range(N_SLOTS):
     # status LED + decoupling at the front edge, DIN on the right (chain runs -x in KiCad)
     place(f"LED{n + 1}", M(cx, LED_Y), rot=0)
     place(f"C{n + 1}", M(cx + 5.6, LED_Y), rot=90)
-    # slot input parts, under the carrier just in front of the B2B socket
-    yb = CARRIER_Y0 + B2B_Y - 6.0
-    place(f"D{n + 1}", M(cx - 4.5, yb), rot=0)
-    place(f"R{n + 1}", M(cx + 2.0, yb - 1.0), rot=0)
-    place(f"R{n + 6}", M(cx + 2.0, yb + 1.0), rot=0)
-    place(f"R{n + 11}", M(cx + 6.0, yb), rot=0)
+    # slot parts under the carrier, each in front of its socket pin (pins at cx-6.35 .. cx+6.35)
+    yb = CARRIER_Y0 + B2B_Y - 5.5                   # 66.5
+    px = lambda k: cx - CAR_CX + B2B_X1 + (k - 1) * 2.54   # noqa: E731  main x of socket pin k
+    place(f"D{n + 1}", M(px(1), yb - 1.5), rot=90)            # pin 1 5V -> diode-OR
+    place(f"R{n + 1}", M(px(3), yb), rot=90)                  # HB series
+    place(f"R{n + 6}", M(px(3), yb - 4.5), rot=90)            # HB pull-down
+    place(f"R{n + 11}", M(px(4), yb), rot=90)                 # AUX series
+    place(f"R{n + 21}", M(px(5), yb), rot=90)                 # EN series
+    place(f"R{n + 25}", M(px(6), yb), rot=90)                 # BOOT series
     text(f"SLOT {n + 1}", M(cx, CARRIER_Y0 + 30.0), 1.5, bold=True)
 
 for i, x in enumerate(CLIP_X):
@@ -188,31 +193,48 @@ for i, (x, y) in enumerate(TRAY_HOLES):
     new_fp(KICAD_FP / "MountingHole.pretty", "MountingHole_3.2mm_M3", f"H{hole_i}", M(x, y), "M3 to tray")
     hole_i += 1
 
-# rear strip (y 82..95): MCU, LDO, level shifter, programming + UART headers, USB-C power
+# rear strip (y 81..95) + gap between slot 2 and 3: bench MCU, power, USB-C, headers, buttons.
+# Keep THT parts away from the frame: cross rib at y 97..99 (under the overhang only), tray boss
+# at (150, 91) D7, longitudinal ribs at GAP_X for y < 80 (freecad/hil_params.py).
 ry = 88.0
-place("U1", M(100.0, ry), rot=90)
-place("C6", M(95.0, ry - 3.0), rot=90)
-place("C7", M(95.0, ry + 2.5), rot=90)
-place("U2", M(84.0, ry), rot=0)
-place("C8", M(79.5, ry), rot=90)
-place("C9", M(88.5, ry), rot=90)
-place("U3", M(116.0, ry), rot=0)
-place("C10", M(116.0, ry - 3.5), rot=0)
-place("R16", M(116.0, ry + 3.5), rot=0)
-place_pad("J7", "1", M(124.0, 91.0), rot=90)      # SWD: 3V3 SWIO GND
-place_pad("J8", "1", M(135.0, 91.0), rot=90)      # UART: TX RX GND
-place("J6", M(40.0, MAIN_H - 3.6), rot=0)          # USB-C, opening to the back edge
-place("R17", M(33.0, ry - 2.0), rot=90)
-place("R18", M(47.0, ry - 2.0), rot=90)
-place("D6", M(55.0, ry), rot=0)
-place("C11", M(62.0, ry), rot=90)
+# ESP32-S3-WROOM-1 between carrier 2 and 3, rotated 180 deg: antenna (footprint y -12.75..-6.75)
+# overhangs the back edge, nothing but air below/above it. Module top Z 11.7 < carrier bottom 19.6.
+MCU_X = GAP_X[1]                                   # 107.0
+MCU_Y = MAIN_H - 6.75                              # antenna keep-out line on the board edge
+place("U1", M(MCU_X, MCU_Y), rot=180)
+place("C6", M(MCU_X + 13.5, ry + 4.2), rot=90)     # 3V3 pin 2 is at the right edge, y ~92
+place("C7", M(MCU_X + 16.5, ry + 4.2), rot=90)
+place("R19", M(MCU_X + 13.5, ry - 0.5), rot=90)    # EN RC next to pin 3
+place("C12", M(MCU_X + 16.5, ry - 0.5), rot=90)
+place("R20", M(MCU_X - 13.5, 79.0), rot=90)        # IO0 pull-up next to pin 27 (y ~77)
+place("U2", M(131.0, ry), rot=0)                   # AP2112K-3.3
+place("C8", M(127.0, ry), rot=90)
+place("C9", M(135.0, ry), rot=90)
+place("U3", M(141.0, ry - 2.0), rot=0)             # 74AHCT1G125 (WS2812 data 3V3 -> 5V)
+place("C10", M(141.0, ry - 5.5), rot=0)
+place("R16", M(141.0, ry + 1.5), rot=0)
+place("SW1", M(161.0, 86.0), rot=0)                # EN / RESET
+place("SW2", M(173.0, 86.0), rot=0)                # BOOT (IO0)
+place_pad("J8", "1", M(66.0, 91.0), rot=90)        # UART0: TX RX GND
+place_pad("J7", "1", M(76.0, 91.0), rot=90)        # expansion: 3V3 GND SDA SCL IO47 IO48
+place("R29", M(76.0, 86.0), rot=90)                # I2C pull-ups
+place("R30", M(79.0, 86.0), rot=90)
+place("J6", M(37.0, MAIN_H - 6.1), rot=0)          # USB4085, mating face flush with the back edge
+fps["J6"].SetLocalClearance(FromMM(0.12))          # THT contacts 0.85 mm staggered pitch, 0.15 mm pad gap by design
+place("R17", M(47.5, ry - 1.5), rot=90)            # CC pull-downs
+place("R18", M(50.5, ry - 1.5), rot=90)
+place("D6", M(55.0, ry), rot=90)                   # VBUS -> 5V rail
+place("C11", M(59.0, ry), rot=90)
 
-text("ESP32 HIL rack - main board", M(170.0, 86.5), 1.2, bold=True)
-text("SWD", M(126.5, 87.0), 0.9)
-text("UART", M(137.5, 87.0), 0.9)
-text("5V IN (opt.)", M(40.0, 86.0), 0.9)
-text("3V3 SWIO GND", M(126.5, 93.6), 0.7)
-text("TX RX GND", M(137.5, 93.6), 0.7)
+text("ESP32 HIL rack - main board", M(196.0, 87.0), 1.2, bold=True)
+text("bench MCU: ESP32-S3-WROOM-1-N8", M(196.0, 89.5), 0.8)
+text("solder EPAD from the back", M(MCU_X, 75.6), 0.7, pcbnew.B_SilkS)
+text("EN", M(164.25, 83.6), 0.9)
+text("BOOT", M(176.25, 83.6), 0.9)
+text("UART", M(68.5, 87.0), 0.9)
+text("TX RX GND", M(68.5, 93.6), 0.7)
+text("3V3 GND SDA SCL 47 48", M(82.35, 93.6), 0.7)
+text("USB-C (flash / 5V in)", M(40.0, 85.6), 0.9)
 
 
 # ---------------------------------------------------------------- tidy fields
@@ -220,7 +242,7 @@ for ref, f in fps.items():
     if f.IsBoardOnly():
         f.Reference().SetVisible(False)
         f.Value().SetVisible(False)
-for ref, dy in (("U1", -5.2), ("U2", -2.6), ("U3", 2.6)):
+for ref, dy in (("U1", -11.0), ("U2", -2.6), ("U3", 2.6)):
     f = fps[ref]
     f.Reference().SetPosition(f.GetPosition() + mm(0, dy))
     f.Reference().SetTextAngleDegrees(0)

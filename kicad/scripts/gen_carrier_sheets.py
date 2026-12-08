@@ -11,10 +11,12 @@
 
 Each sheet: DevKit symbol (footprint HIL_Rack:DevKitCarrier_*), every pin on a short
 wire with a local label (net = GPIO name, +5V, +3V3, GND, EN), the B2B header J<n>01
-(+5V, GND, HB, AUX) and PWR_FLAGs. HB/AUX replace the GPIO label of the chosen pins.
+(1x06: +5V, GND, HB, AUX, EN, BOOT) and PWR_FLAGs. HB/AUX replace the GPIO label of the
+chosen pins; pin 6 carries the label of the DevKit's boot strapping GPIO (carriers.py boot_gpio).
 
-KiCad must have the schematics closed. Re-running only adds what is missing.
-Usage: python3 scripts/gen_carrier_sheets.py
+KiCad must have the schematics closed. Re-running only adds what is missing;
+--force rewrites every carrier sheet (keeps sheet UUIDs and page numbers).
+Usage: python3 scripts/gen_carrier_sheets.py [--force]
 """
 import importlib.util
 import re
@@ -26,13 +28,14 @@ HERE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HERE / "scripts"))
 from carriers import CARRIERS  # noqa: E402
 from export_boards import top_nodes  # noqa: E402
+from schgen import load_symbol  # noqa: E402
 
 spec = importlib.util.spec_from_file_location("fpgen", HERE / "libs/tools/gen_hil_footprints.py")
 fpgen = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(fpgen)
 
 ROOT = HERE / "esp32-hil-10inch-rack.kicad_sch"
-TEMPLATE = HERE / "carrier_c6.kicad_sch"       # source of Conn_01x04_Pin / PWR_FLAG lib symbols
+B2B_SYM = "Connector:Conn_01x06_Pin"
 HIL_LIB = HERE / "libs/HIL_DevKits.kicad_sym"
 ESP_LIB = HERE / "libs/Espressif_DevKits.kicad_sym"
 PROJECT = "esp32-hil-10inch-rack"
@@ -161,23 +164,7 @@ def stub_label(px, py, a, net, shape="label"):
 
 
 def sheet(c, root_uuid, sheet_uuid):
-    tpl = TEMPLATE.read_text()
-    libs = {}
-    for s, e, tag in top_nodes(tpl):
-        if tag == "lib_symbols":
-            blk = tpl[s:e]
-            for name in ("Connector:Conn_01x04_Pin", "power:PWR_FLAG"):
-                i = blk.index(f'(symbol "{name}"')
-                depth, j = 0, i
-                while True:
-                    if blk[j] == "(":
-                        depth += 1
-                    elif blk[j] == ")":
-                        depth -= 1
-                        if depth == 0:
-                            break
-                    j += 1
-                libs[name] = blk[i:j + 1]
+    libs = {B2B_SYM: load_symbol(B2B_SYM), "power:PWR_FLAG": load_symbol("power:PWR_FLAG")}
     dev = lib_symbol(c["symbol"])
     path = f"/{root_uuid}/{sheet_uuid}"
     body = ""
@@ -200,10 +187,11 @@ def sheet(c, root_uuid, sheet_uuid):
         body += stub_label(px, py, p["a"], net)
     # B2B header
     jx, jy = 180.34, 101.6
-    jp = pins_of(libs["Connector:Conn_01x04_Pin"])
-    body += instance("Connector:Conn_01x04_Pin", c["jref"], "B2B 1x04 male (bottom)",
-                     "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical", jx, jy, jp, path)
-    for p, net in zip(sorted(jp, key=lambda p: int(p["num"])), ("+5V", "GND", "HB", "AUX")):
+    jp = pins_of(libs[B2B_SYM])
+    body += instance(B2B_SYM, c["jref"], "B2B 1x06 male (bottom)",
+                     "Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical", jx, jy, jp, path)
+    assert c["boot_gpio"] in {net_of(p["name"]) for p in pins}, (c["key"], c["boot_gpio"])
+    for p, net in zip(sorted(jp, key=lambda p: int(p["num"])), ("+5V", "GND", "HB", "AUX", "EN", c["boot_gpio"])):
         body += stub_label(round(jx + p["x"], 2), round(jy - p["y"], 2), p["a"], net)
     # power flags
     nets = {net_of(p["name"]) for p in pins}
@@ -213,12 +201,12 @@ def sheet(c, root_uuid, sheet_uuid):
                          pins_of(libs["power:PWR_FLAG"]), path, ref_hidden=True)
         body += stub_label(fx, fy, 90, net)
     note = (f"HIL carrier for: {c['fits']}\\nB2B header {c['jref']} (bottom side, to main board slot socket): "
-            f"1 +5V, 2 GND, 3 HB = {c['hb_gpio']} (heartbeat), 4 AUX = {c['aux_gpio']}\\n"
+            f"1 +5V, 2 GND, 3 HB = {c['hb_gpio']} (heartbeat), 4 AUX = {c['aux_gpio']}, 5 EN, 6 BOOT = {c['boot_gpio']}\\n"
             f"Breakout sockets next to the DevKit sockets are part of the footprint (same pad numbers).")
     body += (f'\t(text "{note}" (at 30.48 30.48 0) (effects (font (size 1.27 1.27)) (justify left bottom)) '
              f'(uuid "{u()}"))\n')
     out = (f'(kicad_sch\n\t(version 20260101)\n\t(generator "eeschema")\n\t(generator_version "10.0")\n'
-           f'\t(uuid "{sheet_uuid}")\n\t(paper "A4")\n\t(lib_symbols\n{dev}\n{libs["Connector:Conn_01x04_Pin"]}\n'
+           f'\t(uuid "{sheet_uuid}")\n\t(paper "A4")\n\t(lib_symbols\n{dev}\n{libs[B2B_SYM]}\n'
            f'{libs["power:PWR_FLAG"]}\n\t)\n{body}\t(sheet_instances (path "/" (page "1")))\n'
            f'\t(embedded_fonts no)\n)\n')
     return out
@@ -231,9 +219,15 @@ def main():
     root_uuid = re.search(r'\(uuid "?([0-9a-f-]+)"?\)', root).group(1)
     pages = [int(p) for p in re.findall(r'\(page "(\d+)"\)', root)]
     add = ""
+    force = "--force" in sys.argv
     for i, c in enumerate(CARRIERS):
         f = f"{c['name']}.kicad_sch"
         if f'"Sheetfile" "{f}"' in root:
+            if force:                       # rewrite in place, keep the root block (UUID, page)
+                sid = next(re.search(r'\(uuid "?([0-9a-f-]+)"?\)', root[s:e]).group(1)
+                           for s, e, tag in top_nodes(root) if tag == "sheet" and f'"Sheetfile" "{f}"' in root[s:e])
+                (HERE / f).write_text(sheet(c, root_uuid, sid))
+                print("rewrote", f)
             continue
         sid = u()
         (HERE / f).write_text(sheet(c, root_uuid, sid))
