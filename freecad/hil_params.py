@@ -89,6 +89,7 @@ PSU_GAP = 55.0             # free space between main PCB back edge and the PSU p
 BRK_BASE_T = 2.0
 BRK_WALL_T = 2.6
 BRK_CLEAR = 0.3
+BRK_CLEAR_L = BRK_CLEAR + 0.5   # per end wall on the long (102 mm) side: +1 mm total, the PSU did not fit with 0.3
 PSU_X0 = PANEL_W / 2 - PSU_L / 2
 PSU_Y0 = MAIN_Y0 + MAIN_H + PSU_GAP                    # 156.0 front face (ports, facing the DevKits)
 PSU_Z0 = FLOOR_T + BRK_BASE_T                          # 5.0

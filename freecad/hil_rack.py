@@ -183,7 +183,8 @@ def bracket_holes():
 
 def psu_bracket():
     c, t = P.BRK_CLEAR, P.BRK_WALL_T
-    x0, x1 = P.PSU_X0 - c - t, P.PSU_X0 + P.PSU_L + c + t
+    cl = P.BRK_CLEAR_L                     # extra clearance along the long side; screw holes stay put
+    x0, x1 = P.PSU_X0 - cl - t, P.PSU_X0 + P.PSU_L + cl + t
     y0, y1 = P.PSU_Y0 - c - t, P.PSU_Y0 + P.PSU_D + c + t
     zf, zp = P.FLOOR_T, P.PSU_Z0
     ztop = zp + P.PSU_H + c
