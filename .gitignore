@@ -16,6 +16,15 @@ kicad/export/sym-lib-table
 kicad/export/libs
 kicad/export/*-gerbers/
 
+# ---- routing / check by-products (Freerouting work files, DRC/ERC reports, editor backups)
+*.dsn
+*.ses
+*.rules
+*-drc.json
+*-erc.json
+*.rpt
+*.bak
+
 # ---- FreeCAD backups
 *.FCBak
 *.FCStd1

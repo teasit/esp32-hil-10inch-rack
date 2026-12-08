@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Place all footprints and draw the three board outlines of the HIL rack project.
 
-One .kicad_pcb holds three separate boards (separate Edge.Cuts outlines):
+One .kicad_pcb holds separate boards (separate Edge.Cuts outlines):
   * Main board  214 x 95 mm  (origin MAIN_O)
-  * Carrier S3   42 x 69 mm  (origin S3_O = DevKit pin 1)
-  * Carrier C6   42 x 69 mm  (origin C6_O = DevKit pin 1)
+  * one 47 x 69 mm carrier per DevKit type (scripts/carriers.py), all with the same
+    outline, holes and B2B header; origin = carrier frame (S3/C6: DevKit pin 1)
 
 Main-board coordinate frame (mm, relative to MAIN_O): x across the rack, y from
 the front edge (towards the rack panel) to the back. Carrier frame: DevKit pin 1
@@ -30,11 +30,10 @@ KICAD_FP = Path("/usr/share/kicad/footprints")
 MAIN_O = (50.0, 50.0)
 MAIN_W, MAIN_H = 214.0, 95.0
 N_SLOTS = 4
-SLOT_PITCH = 53.5                    # 42 mm carriers + 11.5 mm gap for handling
+SLOT_PITCH = 53.5                    # 47 mm carriers + 6.5 mm gap for handling
 SLOT_CX = [MAIN_W / 2 + (i - (N_SLOTS - 1) / 2) * SLOT_PITCH for i in range(N_SLOTS)]
 GAP_X = [(a + b) / 2 for a, b in zip(SLOT_CX, SLOT_CX[1:])]   # between carriers
 CARRIER_Y0 = 15.0                    # main y of carrier local y=0 (DevKit pin-1 row)
-CAR_X0, CAR_X1, CAR_Y0, CAR_Y1 = -9.57, 32.43, -3.0, 66.0   # carrier outline (local)
 CAR_CX = 11.43                       # carrier centre x (local) = middle of the DevKit rows
 CAR_HOLES = [(5.08, 0.0), (17.78, 0.0), (5.08, 63.0), (17.78, 63.0)]
 B2B_Y = 57.0                         # local y of the 1x04 board-to-board header
@@ -44,14 +43,13 @@ CLIP_Y = 9.5
 CLIP_X = [SLOT_CX[0] - 10.4] + [cx + 10.4 for cx in SLOT_CX]
 TRAY_HOLES = [(4, 4), (MAIN_W - 4, 4), (4, MAIN_H - 4), (MAIN_W - 4, MAIN_H - 4),
               (150.0, MAIN_H - 4)] + [(x, 46.0) for x in GAP_X]
-S3_O = (60.0, 170.0)
-C6_O = (120.0, 170.0)
 CORNER_R = 1.0
 
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from place_boards_lib import strip_board_file  # noqa: E402
+from carriers import CARRIERS, CAR_X0, CAR_X1, CAR_Y0, CAR_Y1  # noqa: E402
 
 strip_board_file(BOARD)
 board = pcbnew.LoadBoard(str(BOARD))
@@ -134,8 +132,8 @@ def text(s, pos, size=1.2, layer=pcbnew.F_SilkS, bold=False):
 
 
 # ---------------------------------------------------------------- carriers
-for o, uref, jref, label in ((S3_O, "U101", "J101", "ESP32-S3-DevKitC-1"),
-                             (C6_O, "U201", "J201", "ESP32-C6-DevKitC-1")):
+for c in CARRIERS:
+    o, uref, jref, label = c["origin"], c["uref"], c["jref"], c["fits"]
     def C(x, y, o=o):
         return mm(o[0] + x, o[1] + y)
     place(uref, C(0, 0))
@@ -145,10 +143,12 @@ for o, uref, jref, label in ((S3_O, "U101", "J101", "ESP32-S3-DevKitC-1"),
     if abs(p4[0] - (o[0] + B2B_X1 + 3 * 2.54)) > 0.01:
         place_pad(jref, "1", C(B2B_X1, B2B_Y), rot=-90, back=True)
     outline(o[0] + CAR_X0, o[1] + CAR_Y0, o[0] + CAR_X1, o[1] + CAR_Y1)
-    pre = uref[1]  # '1' or '2'
+    pre = c["ref"]
     for i, (hx, hy) in enumerate(CAR_HOLES):
         new_fp(KICAD_FP / "MountingHole.pretty", "MountingHole_3.2mm_M3", f"H{pre}0{i + 1}", C(hx, hy))
-    text(f"HIL carrier {label}", C(CAR_CX, 61.0), 1.0)
+    text(f"HIL carrier {c['key'].upper()}", C(CAR_CX, 60.6), 1.0)
+    for k, line in enumerate(label.split(", ")):     # under the DevKit, between the socket rows
+        text(line, C(CAR_CX, 28.0 + 1.6 * k), 0.8)
     text("HB  AUX  5V  GND", C(CAR_CX, 59.3), 0.8, pcbnew.B_SilkS)
     text("5V GND HB AUX", C(CAR_CX, 54.6), 0.7)
 
@@ -230,7 +230,7 @@ for ref, dy in (("U1", -5.2), ("U2", -2.6), ("U3", 2.6)):
 
 # ---------------------------------------------------------------- carrier breakout tracks
 # DevKit socket pad <-> breakout pad (same number) : straight track on F.Cu
-for uref in ("U101", "U201"):
+for uref in (c["uref"] for c in CARRIERS):
     pads = {}
     for p in fps[uref].Pads():
         pads.setdefault(p.GetNumber(), []).append(p)
