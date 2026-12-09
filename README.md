@@ -155,7 +155,7 @@ services too – not calling them is a convention, not enforced.)
 Coordinates: X across (front view, left = 0), Y into the rack, Z up, panel bottom Z = 0.
 * **RackFrame** – 1U panel (254 × 43.65 × 4, M6 rack holes 236.5 × 31.75),
   4 round light windows (Ø 5.4 mm), DC-jack cut-out (9.6 × 11.6 mm, front-left), cable-tie slots next to the hub, 3 mm tray with ribs, side walls, gussets, 8 bosses (4 mm) for M3 heat-set inserts under the main board.
-  Behind the main board, 4 bosses of the same style at the side walls (rectangle 210 × 35 mm, X 22 / 232, Y 112 / 147)
+  Behind the main board, 4 bosses of the same style near the side walls (rectangle 200 × 35 mm, X 27 / 227, Y 112 / 147)
   for one large bracket that carries auxiliary PCBs / sensor brackets wired to the carrier breakouts (advanced HIL tests).
   The middle stays free for the DevKit USB cables. Use low-head M3 screws (≤ 2.5 mm) under the main board for the carrier standoffs.
   Fits a 256 × 256 mm bed (tray flat on the bed).
