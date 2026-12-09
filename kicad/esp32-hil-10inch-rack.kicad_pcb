@@ -35729,15 +35729,6 @@
 		(uuid "53ef935e-315c-4e37-92cd-22c64684d77a")
 	)
 	(via
-		(at 183 144)
-		(size 0.6)
-		(drill 0.3)
-		(layers "F.Cu" "B.Cu")
-		(free yes)
-		(net "/Main board/GND")
-		(uuid "54e590e5-9185-42ad-b7db-ca8777e741e4")
-	)
-	(via
 		(at 210.8 82.8)
 		(size 0.6)
 		(drill 0.3)
@@ -37189,15 +37180,6 @@
 		(free yes)
 		(net "/Main board/GND")
 		(uuid "ccff3eb8-0272-4bb4-9f34-f7a8786cd85b")
-	)
-	(via
-		(at 191 144)
-		(size 0.6)
-		(drill 0.3)
-		(layers "F.Cu" "B.Cu")
-		(free yes)
-		(net "/Main board/GND")
-		(uuid "cd82998c-f9e5-4a0e-a565-9a1263210a67")
 	)
 	(via
 		(at 141.169999 100.5)
