@@ -16,7 +16,7 @@ ESP32 HIL test bench: 10" rack, **1U**, **4 slots**. Design overview, BOM and pr
 ## Single sources of truth – keep in sync
 | Value | Where |
 |---|---|
-| Slot count/pitch, LED/clip/tray-hole positions | `kicad/scripts/place_boards.py` **and** `freecad/hil_params.py` (duplicated! change both) |
+| Slot count/pitch, LED/clip/tray-hole positions, DC jack J9 position | `kicad/scripts/place_boards.py` **and** `freecad/hil_params.py` (duplicated! change both) |
 | Carrier list: sheet, refs, HB/AUX pins, layout origin | `kicad/scripts/carriers.py` (place/zones/export/sheet scripts) **and** `CARRIER_BOARDS` in `freecad/hil_rack.py` |
 | DevKit geometry per carrier (rows, pin count, offset, labels) | `BOARDS` in `kicad/libs/tools/gen_hil_footprints.py` (also feeds the generated symbols) |
 | Mechanical dims (panel, tray, heights, light guide, PSU) | `freecad/hil_params.py` |
@@ -90,6 +90,10 @@ ESP32 HIL test bench: 10" rack, **1U**, **4 slots**. Design overview, BOM and pr
 - **Git LFS in worktrees**: a fresh worktree has only LFS pointer files (STEP models, FCStd, out/*).
   `kicad-cli` then fails on DevKit models ("Cannot identify actual file type") – run `git lfs pull` first.
 - `kicad/route/` is not in git; `mkdir -p kicad/route` before splitting.
+- **`freecad/check_collisions.py` used a hard-coded HERE pointing at the main checkout** until 2026-12-09
+  – checks run in a worktree silently tested the main repo. Now derived from the script path.
+- No KiCad 3D model for J9 (PJ-102AH) and U8 (TSR3) in the installed library → not in the STEP.
+  FreeCAD has a `DCJack_dummy` box instead; U8 (≈10 mm tall) sits in the rear-right corner outside the carriers.
 - Bench MCU footprint `HIL_Rack:ESP32-S3-WROOM-1_HandSolder` is generated from the stock KiCad one by
   `libs/tools/gen_module_handsolder.py` (longer pads, EPAD via a 1.4 mm hole for soldering from the bottom).
   J6 (USB4085) has a 0.12 mm local clearance (set in `place_boards.py`) – its contacts are 0.15 mm apart.
@@ -104,9 +108,15 @@ ESP32 HIL test bench: 10" rack, **1U**, **4 slots**. Design overview, BOM and pr
 
 ## Open items / decisions not made yet
 - Bench firmware: ESPHome draft in `firmware/bench-esphome/` (compiles with ESPHome 2026.11.2, never
-  flashed). Heartbeat thresholds and who owns EN/BOOT (coordinator vs HA) are still open.
+  flashed). Heartbeat thresholds still open. **Decided:** EN/BOOT/slot power are coordinator-only
+  (internal entities + native-API actions); HA is read-only and logs actions via "Bench last action".
+- **Power architecture (decided 2026-12-09):** power and data are split. Front DC jack J9 (9–24 V) →
+  TSR3-2450N → +5V → per-slot AP2171W → DevKit 5V pin. USB hub = data only; DevKit cables must not
+  carry VBUS (data-only cables/blockers – not yet chosen/tested). Main-board USB-C VBUS is unconnected.
+  Concept slides: option A (now), option B (later), option C dropped.
   ESPHome is not installed system-wide; a venv with `uv pip install esphome` (Python 3.13) works.
-- UGREEN hub: 5 V / 2 A max (user info; assumed total for all ports). Budget estimate in README → Power.
+- UGREEN hub: 5 V / 2 A total (user info, to be measured), cannot switch ports. No longer powers anything
+  but the DevKits' USB bridges (if VBUS is not cut).
   Only dims known (102×30×10, ports on a long thin face, cable exits left). Port count
   (4) and port type in the dummy are guesses.
 - Rack rail opening assumed 222 mm (tray 218 mm wide).

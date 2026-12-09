@@ -2,6 +2,10 @@
 # GPIO map: README.md -> "Main board". Status: draft. Compiles with ESPHome
 # 2026.11.2 (ESP-IDF 5.5.6, 22 % flash), not flashed on hardware yet.
 #
+# Power: the bench runs from the front DC jack (9-24 V); the USB-C port is data only.
+# Control of EN / BOOT / slot power is coordinator-only (API actions below). Home Assistant
+# gets read-only entities; 'Bench last action' logs what the coordinator did.
+#
 # First flash over the main board's USB-C (native USB of the S3):
 #   esphome run hil-bench.yaml --device /dev/ttyACM0
 # (hold BOOT, tap EN if the port does not show up). Afterwards OTA.
@@ -32,6 +36,43 @@ logger:
 api:
   encryption:
     key: !secret api_key
+  # Coordinator interface (aioesphomeapi: execute_service). Note: HA also registers these as
+  # esphome.hil_bench_* services - by convention only the coordinator calls them.
+  actions:
+    - action: slot_reset
+      variables: { slot: int }
+      then:
+        - lambda: |-
+            switch (slot) { case 1: id(slot1_reset).execute(); break; case 2: id(slot2_reset).execute(); break;
+                            case 3: id(slot3_reset).execute(); break; case 4: id(slot4_reset).execute(); break; }
+    - action: slot_download_mode
+      variables: { slot: int }
+      then:
+        - lambda: |-
+            switch (slot) { case 1: id(slot1_download).execute(); break; case 2: id(slot2_download).execute(); break;
+                            case 3: id(slot3_download).execute(); break; case 4: id(slot4_download).execute(); break; }
+    - action: slot_power_cycle
+      variables: { slot: int }
+      then:
+        - lambda: |-
+            switch (slot) { case 1: id(slot1_power_cycle).execute(); break; case 2: id(slot2_power_cycle).execute(); break;
+                            case 3: id(slot3_power_cycle).execute(); break; case 4: id(slot4_power_cycle).execute(); break; }
+    - action: slot_power
+      variables: { slot: int, enable: bool }
+      then:
+        - lambda: |-
+            switch_::Switch *sw[4] = {id(slot1_pwr), id(slot2_pwr), id(slot3_pwr), id(slot4_pwr)};
+            if (slot < 1 || slot > 4) return;
+            if (enable) sw[slot - 1]->turn_on(); else sw[slot - 1]->turn_off();
+            id(log_action).execute(str_sprintf("slot %d: power %s", slot, enable ? "on" : "off"));
+
+script:
+  - id: log_action
+    mode: queued
+    parameters: { msg: string }
+    then:
+      - text_sensor.template.publish: { id: bench_last_action, state: !lambda return msg; }
+      - logger.log: { format: "action: %s", args: [msg.c_str()] }
 
 ota:
   - platform: esphome
@@ -43,8 +84,8 @@ wifi:
   password: !secret wifi_password
   output_power: 8.5dB              # the bench shares 2.4 GHz with the DUTs' Wi-Fi tests
 
-web_server:                        # REST for the coordinator, e.g.
-  port: 80                         #   POST /button/slot_1_reset/press
+web_server:                        # read-only status page (control entities are internal)
+  port: 80
   version: 3
 
 debug:
@@ -55,10 +96,10 @@ i2c:                               # expansion header J7 (4.7 k pull-ups on boar
   scan: true
 
 packages:
-  slot1: !include { file: slot.yaml, vars: { n: "1", hb_pin: GPIO4, aux_pin: GPIO15, en_pin: GPIO8,  boot_pin: GPIO12 } }
-  slot2: !include { file: slot.yaml, vars: { n: "2", hb_pin: GPIO5, aux_pin: GPIO16, en_pin: GPIO9,  boot_pin: GPIO13 } }
-  slot3: !include { file: slot.yaml, vars: { n: "3", hb_pin: GPIO6, aux_pin: GPIO17, en_pin: GPIO10, boot_pin: GPIO14 } }
-  slot4: !include { file: slot.yaml, vars: { n: "4", hb_pin: GPIO7, aux_pin: GPIO18, en_pin: GPIO11, boot_pin: GPIO21 } }
+  slot1: !include { file: slot.yaml, vars: { n: "1", hb_pin: GPIO4, aux_pin: GPIO15, en_pin: GPIO8,  boot_pin: GPIO12, pwr_pin: GPIO39 } }
+  slot2: !include { file: slot.yaml, vars: { n: "2", hb_pin: GPIO5, aux_pin: GPIO16, en_pin: GPIO9,  boot_pin: GPIO13, pwr_pin: GPIO40 } }
+  slot3: !include { file: slot.yaml, vars: { n: "3", hb_pin: GPIO6, aux_pin: GPIO17, en_pin: GPIO10, boot_pin: GPIO14, pwr_pin: GPIO41 } }
+  slot4: !include { file: slot.yaml, vars: { n: "4", hb_pin: GPIO7, aux_pin: GPIO18, en_pin: GPIO11, boot_pin: GPIO21, pwr_pin: GPIO42 } }
 
 light:
   - platform: esp32_rmt_led_strip
@@ -79,6 +120,7 @@ light:
             const bool blink = (millis() / 250) % 2;
             for (int i = 0; i < 4; i++) {
               Color c(255, 0, 0);                                   // offline: red
+              if (s[i] == "unpowered") c = Color::BLACK;            // switched off by the coordinator
               if (s[i] == "idle") c = Color(0, 255, 0);             // green
               else if (s[i] == "running") c = blink ? Color(0, 255, 0) : Color::BLACK;
               else if (s[i] == "error") c = blink ? Color(255, 0, 0) : Color::BLACK;
@@ -93,6 +135,15 @@ sensor:
     name: "Bench uptime"
   - platform: internal_temperature
     name: "Bench chip temperature"
+  - platform: adc                  # DC input via 100k/10k divider (IO3 = ADC1_CH2)
+    name: "Bench supply voltage"
+    pin: GPIO3
+    attenuation: 12db
+    update_interval: 10s
+    accuracy_decimals: 1
+    filters:
+      - multiply: 11.0
+      - sliding_window_moving_average: { window_size: 3, send_every: 1 }
   # Expansion examples (J7):
   # - platform: ina226             # shunt in the hub's 5 V input -> total rack current
   #   address: 0x40
@@ -103,6 +154,9 @@ sensor:
   #   temperature: { name: "Rack temperature" }
 
 text_sensor:
+  - platform: template
+    id: bench_last_action
+    name: "Bench last action"      # HA logbook shows every coordinator action
   - platform: debug
     reset_reason:
       name: "Bench reset reason"
@@ -110,3 +164,13 @@ text_sensor:
 binary_sensor:
   - platform: status
     name: "Bench status"
+  - platform: gpio                 # shared ~FLG of the 4 AP2171W (over-current / thermal)
+    name: "Slot power fault"
+    device_class: problem
+    pin:
+      number: GPIO35
+      inverted: true               # 10 k pull-up on the board
+    filters:
+      - delayed_on: 20ms           # FLG is already deglitched in the switch, filter EMI on top
+    on_press:
+      - script.execute: { id: log_action, msg: "slot power fault" }

@@ -43,7 +43,7 @@ B2B_LAST = str(B2B_N)
 LED_Y = 6.0
 CLIP_Y = 9.5
 CLIP_X = [SLOT_CX[0] - 10.4] + [cx + 10.4 for cx in SLOT_CX]
-TRAY_HOLES = [(4, 4), (MAIN_W - 4, 4), (4, MAIN_H - 4), (MAIN_W - 4, MAIN_H - 4),
+TRAY_HOLES = [(4, 4), (MAIN_W - 4, 14), (4, MAIN_H - 4), (MAIN_W - 4, MAIN_H - 4),   # (210,14): DC jack in front
               (150.0, MAIN_H - 4)] + [(x, 46.0) for x in GAP_X]
 CORNER_R = 1.0
 
@@ -179,7 +179,9 @@ for n in range(N_SLOTS):
     # slot parts under the carrier, each in front of its socket pin (pins at cx-6.35 .. cx+6.35)
     yb = CARRIER_Y0 + B2B_Y - 5.5                   # 66.5
     px = lambda k: cx - CAR_CX + B2B_X1 + (k - 1) * 2.54   # noqa: E731  main x of socket pin k
-    place(f"D{n + 1}", M(px(1), yb - 1.5), rot=90)            # pin 1 5V -> diode-OR
+    place(f"U{n + 4}", M(px(1) + 1.27, yb), rot=0)            # AP2171W slot power switch -> pin 1 5V
+    place(f"C{n + 13}", M(px(1) + 1.27, yb - 4.5), rot=0)     # switch output cap
+    place(f"R{n + 31}", M(px(1) + 1.27, yb - 8.0), rot=0)     # switch EN pull-up (on by default)
     place(f"R{n + 1}", M(px(3), yb), rot=90)                  # HB series
     place(f"R{n + 6}", M(px(3), yb - 4.5), rot=90)            # HB pull-down
     place(f"R{n + 11}", M(px(4), yb), rot=90)                 # AUX series
@@ -213,8 +215,8 @@ place("C9", M(135.0, ry), rot=90)
 place("U3", M(141.0, ry - 2.0), rot=0)             # 74AHCT1G125 (WS2812 data 3V3 -> 5V)
 place("C10", M(141.0, ry - 5.5), rot=0)
 place("R16", M(141.0, ry + 1.5), rot=0)
-place("SW1", M(161.0, 86.0), rot=0)                # EN / RESET
-place("SW2", M(173.0, 86.0), rot=0)                # BOOT (IO0)
+place("SW1", M(156.5, 86.0), rot=0)                # EN / RESET
+place("SW2", M(168.0, 86.0), rot=0)                # BOOT (IO0)
 place_pad("J8", "1", M(66.0, 91.0), rot=90)        # UART0: TX RX GND
 place_pad("J7", "1", M(76.0, 91.0), rot=90)        # expansion: 3V3 GND SDA SCL IO47 IO48
 place("R29", M(76.0, 86.0), rot=90)                # I2C pull-ups
@@ -223,18 +225,38 @@ place("J6", M(37.0, MAIN_H - 6.1), rot=0)          # USB4085, mating face flush 
 fps["J6"].SetLocalClearance(FromMM(0.12))          # THT contacts 0.85 mm staggered pitch, 0.15 mm pad gap by design
 place("R17", M(47.5, ry - 1.5), rot=90)            # CC pull-downs
 place("R18", M(50.5, ry - 1.5), rot=90)
-place("D6", M(55.0, ry), rot=90)                   # VBUS -> 5V rail
-place("C11", M(59.0, ry), rot=90)
+place("R35", M(MCU_X - 13.5, 75.5), rot=90)        # slot power fault pull-up (IO35)
 
-text("ESP32 HIL rack - main board", M(196.0, 87.0), 1.2, bold=True)
-text("bench MCU: ESP32-S3-WROOM-1-N8", M(196.0, 89.5), 0.8)
+# DC input: jack J9 in the front corner outside the light guide (rack X 24..33), mouth 0.5 mm behind
+# the panel front face (board edge is 6 mm behind it -> the jack overhangs the edge by 5.5 mm and
+# sits in a panel cut-out that takes the plug forces). Footprint: pins at y 0..6, mouth at y +13.75.
+DCJ_X = MAIN_W - 8.5                               # 205.5
+place("J9", M(DCJ_X, -5.5 + 13.75), rot=180)
+# protection under the carrier-1 edge (flat SMD only), right of its breakout row (x 201.2)
+place("F1", M(208.0, 62.0), rot=90)                # polyfuse 1812
+place("D1", M(208.0, 70.0), rot=90)                # SS34 reverse polarity
+place("D2", M(204.5, 70.0), rot=90)                # SMAJ24CA TVS
+place("C19", M(204.5, 64.0), rot=90)               # 10uF 50V 1206
+place("R36", M(204.0, 57.5), rot=0)                # VIN sense divider -> IO3
+place("R37", M(204.0, 55.0), rot=0)
+place("C17", M(208.5, 55.0), rot=0)
+# 5 V module + bulk caps in the free rear-right corner (no carrier above)
+place("C18", M(201.5, 86.0), rot=0)                # 47uF 35V electrolytic, 7.7 mm tall
+place("U8", M(186.0, 87.3), rot=90)                # TSR3-2450N SIP-3, ~10 mm tall
+place("C20", M(178.3, 88.0), rot=90)
+place("C21", M(200.5, 92.5), rot=0)
+
+text("ESP32 HIL rack - main board", M(196.0, 76.0), 1.2, bold=True)
+text("bench MCU: ESP32-S3-WROOM-1-N8", M(196.0, 78.5), 0.8)
+text("DC IN 9-24V", M(DCJ_X, 11.0), 1.0, bold=True)
+text("centre +", M(DCJ_X, 12.6), 0.8)
 text("solder EPAD from the back", M(MCU_X, 75.6), 0.7, pcbnew.B_SilkS)
-text("EN", M(164.25, 83.6), 0.9)
-text("BOOT", M(176.25, 83.6), 0.9)
+text("EN", M(159.75, 83.6), 0.9)
+text("BOOT", M(171.25, 83.6), 0.9)
 text("UART", M(68.5, 87.0), 0.9)
 text("TX RX GND", M(68.5, 93.6), 0.7)
 text("3V3 GND SDA SCL 47 48", M(82.35, 93.6), 0.7)
-text("USB-C (flash / 5V in)", M(40.0, 85.6), 0.9)
+text("USB-C (flash / debug)", M(40.0, 85.6), 0.9)
 
 
 # ---------------------------------------------------------------- tidy fields
@@ -268,6 +290,12 @@ board.Save(str(BOARD))
 print("placed; main board", MAIN_W, "x", MAIN_H)
 for r in ("J101", "J1"):
     print(r, [(p.GetNumber(), [round(v, 3) for v in ToMM(p.GetPosition())]) for p in fps[r].Pads()])
+for r in ("J9", "U8", "C18", "U4", "F1"):          # main-frame bounding boxes (incl. courtyard)
+    bb = fps[r].GetBoundingBox(False)
+    print(r, "x %.2f..%.2f y %.2f..%.2f" % (ToMM(bb.GetX()) - MAIN_O[0], ToMM(bb.GetRight()) - MAIN_O[0],
+                                          ToMM(bb.GetY()) - MAIN_O[1], ToMM(bb.GetBottom()) - MAIN_O[1]),
+          "pads", [(p.GetNumber(), [round(ToMM(p.GetPosition())[0] - MAIN_O[0], 2),
+                                    round(ToMM(p.GetPosition())[1] - MAIN_O[1], 2)]) for p in fps[r].Pads()])
 sys.stdout.flush()
 import os
 os._exit(0)  # skip SWIG teardown (KiCad 10 python can segfault in GC at exit)

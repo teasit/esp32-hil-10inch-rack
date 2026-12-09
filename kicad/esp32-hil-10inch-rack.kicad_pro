@@ -560,6 +560,10 @@
       {
         "netclass": "Power",
         "pattern": "*/V5_*"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "*/VIN*"
       }
     ]
   },

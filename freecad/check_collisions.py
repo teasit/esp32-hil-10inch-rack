@@ -14,7 +14,9 @@ import sys
 import FreeCAD as App
 import Part
 
-HERE = "/home/tom/Documents/workspace/esp32-hil-10inch-rack/freecad"
+# FreeCADCmd sets no __file__: fall back to sys.argv (the script path given on the command line)
+HERE = os.path.dirname(os.path.abspath(globals().get("__file__") or
+                                       next(a for a in sys.argv if a.endswith("check_collisions.py"))))
 sys.path.insert(0, HERE)
 import hil_params as P  # noqa: E402
 
@@ -45,7 +47,8 @@ for name in ns["CARRIER_BOARDS"]:
         pcb[f"slot{n + 1}_{name}"] = list(sh.Solids)
 
 mech = {"RackFrame": ns["rack_frame"](), "LightGuide": ns["light_guide"](),
-        "PSUBracket": ns["psu_bracket"](), "PSU_dummy": ns["psu_dummy"]()}
+        "PSUBracket": ns["psu_bracket"](), "PSU_dummy": ns["psu_dummy"](),
+        "DCJack_dummy": ns["dcjack_dummy"]()}
 # standoffs as cylinders (hex across corners)
 so = []
 for n in range(P.N_SLOTS):

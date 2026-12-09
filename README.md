@@ -1,8 +1,10 @@
 # ESP32 HIL test bench – 10" rack, 1U
 
 Four ESP32 DevKits side by side in one 1U unit of a 10" rack. Antennas face the front
-front panel (plain PETG, no window needed), USB ports face the back. A small USB hub/PSU (UGREEN, 102×30×10 mm) sits
-behind the boards. A status RGB LED per slot is visible through the front panel.
+front panel (plain PETG, no window needed), USB ports face the back. A small USB hub (UGREEN, 102×30×10 mm) sits
+behind the boards and carries **data only** (flashing/console from the host PC). **Power** comes from a
+DC barrel jack on the front panel (9–24 V, 12 V laptop/router-style supply) and feeds the main board,
+the LEDs and – through a switch per slot – the DevKits. A status RGB LED per slot is visible through the front panel.
 
 ```
  front panel (Y=0)                                                   back
@@ -67,8 +69,12 @@ New DevKit type: add it to `libs/tools/gen_hil_footprints.py` (geometry + labels
 (symbol, if not in the Espressif library: extend `gen_carrier_sheets.py`), then the workflow below.
 
 ### Main board (214 × 95 mm)
-* 4 slots (53.5 mm pitch, 6.5 mm between the 47 mm carriers): 1 × 6 socket, 4 standoff holes, Schottky diode-OR of each slot's 5 V
-  (the board runs as soon as any DevKit is powered, or from the USB-C port).
+* 4 slots (53.5 mm pitch, 6.5 mm between the 47 mm carriers): 1 × 6 socket, 4 standoff holes,
+  **AP2171W current-limited 5 V switch per slot** (main board → DevKit 5V pin, ~1.1 A limit, on by default
+  through a 100 k EN pull-up, the bench can switch it off = power-cycle, shared open-drain fault flag).
+* **Power entry** (front-left seen from the front, J9 CUI PJ-102AH 5.5 × 2.1 mm, centre +, 9–24 V):
+  PTC fuse 2 A hold → SS34 reverse-polarity diode → SMAJ24CA TVS → 47 µF + 10 µF → **TRACO TSR3-2450N**
+  (5 V / 3 A switching SIP, drop-in 78xx format) → 22 µF + 22 µF → +5V rail. Input voltage measured on IO3 (÷11).
 * **Bench MCU: ESP32-S3-WROOM-1-N8** (U1, hand-solderable footprint `HIL_Rack:ESP32-S3-WROOM-1_HandSolder`:
   edge pads lengthened to 2.5 mm, ground pad soldered through a 1.4 mm hole from the bottom – no reflow oven needed).
   Intended for ESPHome → Home Assistant (slot status, LED control) and/or a custom firmware.
@@ -76,11 +82,12 @@ New DevKit type: add it to `libs/tools/gen_hil_footprints.py` (geometry + labels
   * per slot: HB input (1 k series, 100 k pull-down), AUX (1 k), and **EN / BOOT outputs (1 k)** to reset
     or put the DevKit into download mode (open-drain style: drive low, otherwise input).
   * 4 × WS2812B via 74AHCT1G125 level shifter (3.3 V → 5 V), AP2112K-3.3 LDO.
-  * USB-C (GCT USB4085, through-hole) on the native USB of the S3 → flashing/console, plus 5 V input.
+  * USB-C (GCT USB4085, through-hole) on the native USB of the S3 → flashing/console. **Data only**, VBUS is not
+    connected – the bench runs from the DC jack.
   * UART0 header (TX/RX/GND) as flashing fallback, EN + BOOT push buttons.
   * expansion header `3V3, GND, SDA, SCL, IO47, IO48` (4.7 k I²C pull-ups) for sensors (current/temperature).
 * 5 rectangular cut-outs for the snap legs of the light guide, 8 M3 holes to the tray.
-* All passives 0805, diodes SOD-123, ICs SOT-23-5 → everything hand-solderable.
+* Passives 0805 (bulk caps 1206 / 6.3 mm electrolytic), diodes SMA, ICs SOT-23-5, DC/DC module THT → everything hand-solderable.
 
 | Function | ESP32-S3 GPIO (slot 1…4) |
 |---|---|
@@ -88,14 +95,18 @@ New DevKit type: add it to `libs/tools/gen_hil_footprints.py` (geometry + labels
 | AUX | IO15, IO16, IO17, IO18 |
 | EN out | IO8, IO9, IO10, IO11 |
 | BOOT out | IO12, IO13, IO14, IO21 |
+| slot power EN (high = on) | IO39, IO40, IO41, IO42 |
+| slot power fault (shared, low active) | IO35 |
+| input voltage sense (VIN / 11) | IO3 (ADC1_CH2) |
 | WS2812B data | IO38 |
 | I²C SDA / SCL | IO1 / IO2 |
 | expansion | IO47, IO48 |
 | USB D− / D+ | IO19 / IO20 |
 | UART0 | TXD0 / RXD0 |
 
-Strapping pins IO0 (BOOT button), IO3, IO45, IO46 and the octal-PSRAM pins IO35–37 are unused
-(IO35–37 stay free so an N8R8 module also works).
+Strapping pins IO0 (BOOT button), IO45, IO46 are unused. IO3 is a strapping pin only for the JTAG
+source eFuse (not burned) → usable as ADC. **IO35 is used → only the N8 module fits, not the N8R8**
+(octal PSRAM occupies IO35–37).
 
 ### Status LED protocol (implemented in `firmware/bench-esphome/`, draft)
 | DevKit heartbeat on HB | LED |
@@ -103,12 +114,14 @@ Strapping pins IO0 (BOOT button), IO3, IO45, IO46 and the octal-PSRAM pins IO35�
 | toggling ~1 Hz | green (online, idle) |
 | toggling ~5 Hz | green blinking (test running) |
 | toggling ~20 Hz | red blinking (error) |
-| no edge for > 3 s / not powered / slot empty | red (offline) |
+| no edge for > 3 s / slot empty | red (offline) |
+| slot switched off by the coordinator | off |
 
-### Power budget (UGREEN hub, 5 V / 2 A max)
-Estimates from Espressif datasheet currents, not measured:
+### Power (DC jack, not the USB hub)
+Power and data are split: the DevKits get 5 V from the main board (socket pin 1 → DevKit 5V pin), the
+USB hub only carries data. Budget (Espressif datasheet currents, not measured):
 
-| Load on the hub | Typical | Peak (ms) |
+| Load on the 5 V rail | Typical | Peak (ms) |
 |---|---|---|
 | 4 × DevKit, Wi-Fi tests running | ≈ 0.5 A | 1.4–2.0 A |
 | USB-UART bridges, power LEDs | ≈ 0.08 A | ≈ 0.08 A |
@@ -116,21 +129,32 @@ Estimates from Espressif datasheet currents, not measured:
 | 4 × WS2812B at 30 % | ≈ 0.03 A | ≈ 0.08 A |
 | **Total** | **≈ 0.7 A** | **1.9–2.5 A** |
 
-Fits for normal operation. Keep coincident peaks under 2 A: plug the bench USB-C into an N100 port
-(the diode-OR then feeds the main board from there), cap the LEDs (30 % in the ESPHome config),
-release EN of several slots ~300 ms apart, and measure (INA226 on J7, or a USB meter; brownouts show
-as reset reason). Only if brownouts appear: own 5 V supply / per-slot power path (L2).
+TSR3-2450N: 3 A continuous → ≈ 0.4 A at 12 V in (≈ 5 W), 12 V / 1 A supply is enough (2 A for margin).
+Each slot is limited to ~1.1 A by its AP2171W, a shorted DevKit only trips its own slot (fault → IO35).
+
+**DevKit USB cables must not carry VBUS.** Every DevKit is now powered twice if a normal cable is used
+(main-board 5 V on the 5V pin + hub VBUS through the DevKit's USB diode/fuse); Espressif says to use
+only one source. Use data-only cables (VBUS cut) or USB "power blocker" adapters between hub and
+DevKit. Check per DevKit that the USB-UART bridge still enumerates without VBUS (CP210x/CH34x are
+powered from the DevKit 3V3 – fine; boards that sense VBUS may not enumerate). Native-USB ports
+(S3/C6/C3/H2 USB-Serial/JTAG) work without VBUS.
 
 ### Bench firmware (ESPHome)
 `firmware/bench-esphome/hil-bench.yaml` + `slot.yaml` (one slot template, included 4×): heartbeat
-rate per slot (hardware pulse counter) → slot state → LED effect, reset / download-mode buttons per
-slot (open-drain EN/BOOT), bench health, I²C on J7. First flash over the main-board USB-C, then OTA.
-The coordinator can use the same entities via REST (`web_server`) or the native API (aioesphomeapi).
+rate per slot (hardware pulse counter) → slot state → LED effect, slot power state, power fault,
+supply voltage, bench health, I²C on J7. First flash over the main-board USB-C, then OTA.
+
+**EN / BOOT / slot power belong to the test coordinator.** They are internal (no HA buttons/switches)
+and only reachable as native-API actions (aioesphomeapi `execute_service`):
+`slot_reset(slot)`, `slot_download_mode(slot)`, `slot_power_cycle(slot)`, `slot_power(slot, enable)`.
+Home Assistant sees read-only entities; every action is published to the text sensor
+"Bench last action", so HA's logbook records it. (HA registers the actions as `esphome.hil_bench_*`
+services too – not calling them is a convention, not enforced.)
 
 ## Mechanics (FreeCAD)
 Coordinates: X across (front view, left = 0), Y into the rack, Z up, panel bottom Z = 0.
 * **RackFrame** – 1U panel (254 × 43.65 × 4, M6 rack holes 236.5 × 31.75),
-  4 light windows, cable-tie slots next to the hub, 3 mm tray with ribs, side walls, gussets, 8 bosses (4 mm) for M3 heat-set inserts. Use low-head M3 screws (≤ 2.5 mm) under the main board for the carrier standoffs.
+  4 light windows, DC-jack cut-out (9.6 × 11.6 mm, front-left), cable-tie slots next to the hub, 3 mm tray with ribs, side walls, gussets, 8 bosses (4 mm) for M3 heat-set inserts. Use low-head M3 screws (≤ 2.5 mm) under the main board for the carrier standoffs.
   Fits a 256 × 256 mm bed (tray flat on the bed).
 * **LightGuide** – one transparent part: per LED a 5 × 5 mm light pipe with a 45° TIR mirror
   turning the light forward to the panel; split snap legs clip into the PCB cut-outs.

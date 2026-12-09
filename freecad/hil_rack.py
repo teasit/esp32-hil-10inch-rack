@@ -25,8 +25,8 @@ import Mesh
 import Part
 
 V = App.Vector
-HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in dir() else \
-    "/home/tom/Documents/workspace/esp32-hil-10inch-rack/freecad"
+HERE = os.path.dirname(os.path.abspath(globals().get("__file__") or
+                                       next(a for a in sys.argv if a.endswith("hil_rack.py"))))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 import hil_params as P  # noqa: E402
@@ -81,7 +81,8 @@ COLORS = {
     "frame": (0.10, 0.10, 0.11),        # black PETG
     "bracket": (0.30, 0.30, 0.33),      # dark grey
     "light_guide": (0.70, 0.90, 1.00),  # clear PETG, shown 50 % transparent
-    "psu": (0.93, 0.93, 0.93),          # UGREEN white/silver
+    "psu": (0.93, 0.93, 0.93),
+    "dcjack": (0.15, 0.15, 0.15),          # UGREEN white/silver
     "standoff": (0.80, 0.65, 0.30),     # brass
 }
 
@@ -123,6 +124,9 @@ def rack_frame():
     for x in P.LED_X:                                     # light windows
         s = P.LED_HOLE
         cuts.append(box(x - s / 2, -1, zc - s / 2, x + s / 2, T + 1, zc + s / 2))
+    jx, jz = rack_x_dcj(), P.MAIN_Z0 + P.PCB_T                 # DC jack cut-out (body + clearance)
+    c = P.DCJ_CLR
+    cuts.append(box(jx - P.DCJ_W / 2 - c, -1, jz - c, jx + P.DCJ_W / 2 + c, T + 1, jz + P.DCJ_H + c))
     for x, y in bosses:                                   # heat-set insert holes
         cuts.append(cyl_z(x, y, P.MAIN_Z0 - P.INSERT_DEPTH, P.MAIN_Z0 + 1, P.INSERT_D))
     for x, y in bracket_holes():                          # PSU bracket: countersunk M3 from below
@@ -204,6 +208,16 @@ def psu_bracket():
     for x, y in bracket_holes():
         cuts.append(cyl_z(x, y, zf - 1, zf + 4.5, P.INSERT_D))             # heat-set insert from below
     return b.cut(fuse(cuts)).removeSplitter()
+
+
+def rack_x_dcj():
+    return P.rack_x(P.DCJ_X_KICAD)
+
+
+def dcjack_dummy():
+    """Envelope of the DC jack J9 (no KiCad 3D model for the PJ-102AH): body + barrel opening."""
+    jx, jz = rack_x_dcj(), P.MAIN_Z0 + P.PCB_T
+    return box(jx - P.DCJ_W / 2, P.DCJ_FRONT_Y, jz, jx + P.DCJ_W / 2, P.DCJ_FRONT_Y + P.DCJ_L, jz + P.DCJ_H)
 
 
 def psu_dummy():
@@ -313,6 +327,7 @@ def main():
     lg = add("LightGuide", light_guide(), COLORS["light_guide"], 50)
     brk = add("PSUBracket", psu_bracket(), COLORS["bracket"])
     psu = add("PSU_dummy", psu_dummy(), COLORS["psu"])
+    add("DCJack_dummy", dcjack_dummy(), COLORS["dcjack"])
     for o in (frame, lg, brk, psu):
         assert o.Shape.isValid(), o.Label
         print(f"{o.Label}: volume {o.Shape.Volume:.0f} mm3, bbox {o.Shape.BoundBox}")
@@ -324,7 +339,7 @@ def main():
     if App.GuiUp:
         import FreeCADGui as Gui
         for o in doc.Objects:          # top-level parts visible (imported STEP children keep their own state)
-            if o.Name in ("RackFrame", "LightGuide", "PSUBracket", "PSU_dummy", "MainBoard") \
+            if o.Name in ("RackFrame", "LightGuide", "PSUBracket", "PSU_dummy", "DCJack_dummy", "MainBoard") \
                     or o.Name.startswith("Standoff"):
                 o.Visibility = True
             elif o.Name.endswith("_master"):

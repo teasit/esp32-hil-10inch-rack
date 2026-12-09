@@ -7,7 +7,13 @@ KiCad must have the schematic closed. Usage: python3 kicad/scripts/gen_main_shee
 
 Bench MCU: ESP32-S3-WROOM-1-N8 (no octal PSRAM -> IO35..37 free), hand-solder footprint
 HIL_Rack:ESP32-S3-WROOM-1_HandSolder (long pads, EPAD soldered through a hole from the back).
-Flashing over native USB (USB-C J6, IO19/20), UART0 header as fallback, BOOT/EN buttons.
+Flashing over native USB (USB-C J6, IO19/20, data only - VBUS unused), UART0 header as fallback,
+BOOT/EN buttons.
+Power: DC jack J9 on the front panel (5.5x2.1 mm, centre +, 12 V nominal, 9..24 V) -> polyfuse ->
+reverse-polarity Schottky -> TVS -> TRACO TSR3-2450N (5 V / 3 A SIP module) -> +5V rail.
+The DevKits are powered from the main board: per slot an AP2171W current-limited switch (on by
+default via EN pull-up, bench can switch it off = power-cycle, shared open-drain fault line).
+USB cables from the hub must not carry VBUS (data-only cables), see README.
 Per slot: 1x06 socket (5V GND HB AUX EN BOOT), HB/AUX inputs (1k series, HB 100k pull-down),
 EN/BOOT outputs (1k series, driven open-drain by the firmware, DevKit pull-ups keep them high).
 """
@@ -30,10 +36,15 @@ GPIO_BOOT = ["IO12", "IO13", "IO14", "IO21"]
 GPIO_LED = "IO38"
 GPIO_SDA, GPIO_SCL = "IO1", "IO2"
 GPIO_EXP = ["IO47", "IO48"]
-GPIO_NC = ["IO3", "IO45", "IO46", "IO35", "IO36", "IO37", "IO39", "IO40", "IO41", "IO42"]
+GPIO_PWR = ["IO39", "IO40", "IO41", "IO42"]   # slot power switch EN (high = on, pulled up)
+GPIO_FAULT = "IO35"                           # shared ~FLG of the 4 switches (low = over-current)
+GPIO_VSENSE = "IO3"                           # ADC1_CH2: input voltage / 11
+GPIO_NC = ["IO45", "IO46", "IO36", "IO37"]
 
 R0805, C0805 = "Resistor_SMD:R_0805_2012Metric", "Capacitor_SMD:C_0805_2012Metric"
-SOD123 = "Diode_SMD:D_SOD-123"
+C1206 = "Capacitor_SMD:C_1206_3216Metric"
+SMA = "Diode_SMD:D_SMA"
+CP63 = "Capacitor_SMD:CP_Elec_6.3x7.7"
 
 
 def old_lcsc():
@@ -79,7 +90,11 @@ def main():
         P("Connector:Conn_01x06_Socket", f"J{n}", f"Slot {n} (B2B 1x06 socket)",
           "Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical", bx + 12.7, 53.34,
           {"1": f"V5_S{n}", "2": "GND", "3": f"HB_S{n}", "4": f"AUX_S{n}", "5": f"EN_S{n}", "6": f"BOOT_S{n}"})
-        P("Device:D_Schottky", f"D{n}", "B5819W", SOD123, bx + 30.48, 40.64, {"1": "+5V", "2": f"V5_S{n}"})
+        # slot power switch: +5V -> V5_Sn, on by default (EN pull-up), bench can switch it off
+        P("Power_Management:AP2171W", f"U{n + 3}", "AP2171W", "Package_TO_SOT_SMD:SOT-23-5", bx + 38.1, 33.02,
+          {"1": f"V5_S{n}", "2": "GND", "3": "PWR_FAULT", "4": f"PWR_EN{n}", "5": "+5V"})
+        P("Device:R", f"R{n + 30}", "100k", R0805, bx + 22.86, 22.86, {"1": "+3V3", "2": f"PWR_EN{n}"})
+        P("Device:C", f"C{n + 12}", "10uF", C0805, bx + 58.42, 38.1, {"1": f"V5_S{n}", "2": "GND"})
         rx, ry = bx + 30.48, 60.96
         for k, (ref, val, a, b) in enumerate([
                 (f"R{n}", "1k", f"HB_S{n}", f"HB{n}"),
@@ -93,15 +108,34 @@ def main():
                               "DOUT": f"LED_DIN{n + 1}" if n < N else None})
         P("Device:C", f"C{n}", "100nF", C0805, bx + 50.8, 91.44, {"1": "+5V", "2": "GND"})
 
-    # ------------------------------------------------------------ USB-C, 5V diode-OR input
-    P("Connector:USB_C_Receptacle_USB2.0_16P", "J6", "USB-C (flash/debug, 5V in)",
+    # ------------------------------------------------------------ USB-C (data only, VBUS unused)
+    P("Connector:USB_C_Receptacle_USB2.0_16P", "J6", "USB-C (flash/debug, data only)",
       "Connector_USB:USB_C_Receptacle_GCT_USB4085", 33.02, 167.64,
-      {"A1": "GND", "A4": "V5_USB", "A5": "CC1", "B5": "CC2", "A6": "USB_DP", "B6": "USB_DP",
+      {"A1": "GND", "A4": None, "A5": "CC1", "B5": "CC2", "A6": "USB_DP", "B6": "USB_DP",
        "A7": "USB_DN", "B7": "USB_DN", "A8": None, "B8": None, "SH": "GND"})
     P("Device:R", "R17", "5.1k", R0805, 60.96, 190.5, {"1": "CC1", "2": "GND"})
     P("Device:R", "R18", "5.1k", R0805, 68.58, 190.5, {"1": "CC2", "2": "GND"})
-    P("Device:D_Schottky", "D6", "B5819W", SOD123, 63.5, 152.4, {"1": "+5V", "2": "V5_USB"})
-    P("Device:C", "C11", "10uF", C0805, 81.28, 152.4, {"1": "+5V", "2": "GND"})
+
+    # ------------------------------------------------------------ DC input (front-panel jack) -> 5 V
+    P("Connector:Barrel_Jack_Switch", "J9", "DC in 9-24V (5.5x2.1, centre +)",
+      "Connector_BarrelJack:BarrelJack_CUI_PJ-102AH_Horizontal", 401.32, 40.64,
+      {"1": "VIN_RAW", "2": "GND", "3": None})
+    P("Device:Polyfuse", "F1", "PTC 2A hold 30V (1812)", "Fuse:Fuse_1812_4532Metric", 416.56, 33.02,
+      {"1": "VIN_RAW", "2": "VIN_F"})
+    P("Device:D_Schottky", "D1", "SS34 (reverse polarity)", SMA, 429.26, 25.4, {"1": "VIN", "2": "VIN_F"})
+    P("Device:D_TVS", "D2", "SMAJ24CA", SMA, 444.5, 40.64, {"1": "VIN", "2": "GND"})
+    P("Device:C_Polarized", "C18", "47uF 35V", CP63, 454.66, 40.64, {"1": "VIN", "2": "GND"})
+    P("Device:C", "C19", "10uF 50V", C1206, 464.82, 40.64, {"1": "VIN", "2": "GND"})
+    P("Converter_DCDC:TSR3-2450N", "U8", "TSR3-2450N (5V 3A)", "Converter_DCDC:Converter_DCDC_TRACO_TSR2-24xxN_TSR2-24xxxN_THT",
+      485.14, 25.4, {"1": "VIN", "2": "GND", "3": "+5V"})
+    P("Device:C", "C20", "22uF", C1206, 505.46, 40.64, {"1": "+5V", "2": "GND"})
+    P("Device:C", "C21", "22uF", C1206, 515.62, 40.64, {"1": "+5V", "2": "GND"})
+    # input voltage sense (IO3 = ADC1_CH2): 24 V -> 2.2 V
+    P("Device:R", "R36", "100k", R0805, 434.34, 63.5, {"1": "VIN", "2": "VSENSE"})
+    P("Device:R", "R37", "10k", R0805, 441.96, 63.5, {"1": "VSENSE", "2": "GND"})
+    P("Device:C", "C17", "100nF", C0805, 449.58, 63.5, {"1": "VSENSE", "2": "GND"})
+    # shared over-current flag of the slot switches
+    P("Device:R", "R35", "10k", R0805, 459.74, 63.5, {"1": "+3V3", "2": "PWR_FAULT"})
 
     # ------------------------------------------------------------ 3V3 regulator
     P("Regulator_Linear:AP2112K-3.3", "U2", "AP2112K-3.3", "Package_TO_SOT_SMD:SOT-23-5", 203.2, 152.4,
@@ -119,6 +153,8 @@ def main():
     for n in range(N):
         nets[GPIO_HB[n]], nets[GPIO_AUX[n]] = f"HB{n + 1}", f"AUX{n + 1}"
         nets[GPIO_EN[n]], nets[GPIO_BOOT[n]] = f"EN{n + 1}", f"BOOT{n + 1}"
+        nets[GPIO_PWR[n]] = f"PWR_EN{n + 1}"
+    nets[GPIO_FAULT], nets[GPIO_VSENSE] = "PWR_FAULT", "VSENSE"
     for g in GPIO_NC:
         nets[g] = None
     P("RF_Module:ESP32-S3-WROOM-1", "U1", "ESP32-S3-WROOM-1-N8", "HIL_Rack:ESP32-S3-WROOM-1_HandSolder",
@@ -149,23 +185,26 @@ def main():
     P("Device:R", "R30", "4.7k", R0805, 337.82, 200.66, {"1": "+3V3", "2": "I2C_SCL"})
 
     # ------------------------------------------------------------ power flags
-    for i, net in enumerate(("+5V", "GND", "V5_USB")):
+    for i, net in enumerate(("GND", "VIN")):
         P("power:PWR_FLAG", f"#FLG0{7 + i}", "PWR_FLAG", "", 360.68 + 12.7 * i, 152.4, {"1": net},
           ref_hidden=True)
 
     gmap = "\n".join(f"  slot {n + 1}: HB {GPIO_HB[n]}  AUX {GPIO_AUX[n]}  EN {GPIO_EN[n]}  BOOT {GPIO_BOOT[n]}"
-                     for n in range(N))
+                     f"  POWER {GPIO_PWR[n]}" for n in range(N))
     sh.body += text(
         "Main board: bench controller ESP32-S3-WROOM-1-N8 (ESPHome / own firmware)\n"
-        "Slot socket 1x06: 1 5V (DevKit -> diode-OR), 2 GND, 3 HB, 4 AUX, 5 EN, 6 BOOT\n"
+        "Power: DC jack (front panel, 9-24 V, 12 V nominal) -> TSR3-2450N -> +5V for bench, LEDs and all slots.\n"
+        "Slot socket 1x06: 1 5V (main board -> DevKit via AP2171W switch), 2 GND, 3 HB, 4 AUX, 5 EN, 6 BOOT\n"
+        "DevKit USB = data only (VBUS must not be connected, or DevKit 5V and hub VBUS fight).\n"
         "HB/AUX: inputs (pulse_meter / edge capture). EN/BOOT: open-drain outputs, never drive high.\n"
         f"GPIO map:\n{gmap}\n"
+        f"  slot power fault (shared, low active) {GPIO_FAULT}, input voltage sense {GPIO_VSENSE} (VIN/11)\n"
         f"  WS2812 data {GPIO_LED} (-> 74AHCT1G125 -> 5V), I2C SDA {GPIO_SDA} SCL {GPIO_SCL}, "
         f"spare {GPIO_EXP[0]}/{GPIO_EXP[1]} on J7\n"
-        "  USB IO19/IO20 (native USB-Serial/JTAG on J6), UART0 TXD0/RXD0 on J8, strapping IO0/IO3/IO45/IO46 unused\n"
-        "Module N8 (no octal PSRAM). Hand-solder footprint: EPAD soldered from the back through the centre hole.",
+        "  USB IO19/IO20 (native USB-Serial/JTAG on J6), UART0 TXD0/RXD0 on J8, strapping IO0/IO45/IO46 unused\n"
+        "Module N8 only (IO35 is used: no octal-PSRAM N8R8). Hand-solder footprint: EPAD soldered from the back.",
         20.32, 236.22)
-    SHEET.write_text(sh.render(file_uuid))
+    SHEET.write_text(sh.render(file_uuid, paper="A2"))
     print("wrote", SHEET, "symbols", len(sh.libs))
 
 

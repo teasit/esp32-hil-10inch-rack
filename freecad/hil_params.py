@@ -46,8 +46,15 @@ LED_Y_KICAD = 6.0
 CLIP_Y_KICAD = 9.5
 CLIP_X_KICAD = [SLOT_CX_KICAD[0] - 10.4] + [cx + 10.4 for cx in SLOT_CX_KICAD]
 CLIP_SLOT = (4.4, 2.4)                    # PCB cut-out (x, y)
-TRAY_HOLES_KICAD = [(4, 4), (MAIN_W - 4, 4), (4, MAIN_H - 4), (MAIN_W - 4, MAIN_H - 4),
+TRAY_HOLES_KICAD = [(4, 4), (MAIN_W - 4, 14), (4, MAIN_H - 4), (MAIN_W - 4, MAIN_H - 4),   # (210,14): DC jack
                     (150.0, MAIN_H - 4)] + [(x, 46.0) for x in GAP_X_KICAD]
+# ---- DC input jack (CUI PJ-102AH, 5.5x2.1 mm) on the main board, front-left seen from the front.
+# Keep in sync with J9 in kicad/scripts/place_boards.py (DCJ_X, mouth 5.5 mm in front of the board edge).
+DCJ_X_KICAD = MAIN_W - 8.5                # 205.5 -> rack X 28.5
+DCJ_FRONT_Y = 0.5                         # rack Y of the jack mouth (0.5 mm behind the panel front face)
+DCJ_W, DCJ_H, DCJ_L = 9.0, 11.0, 14.5      # body width (X), height (Z), length (Y) - datasheet values
+DCJ_AXIS_H = 6.5                          # barrel axis above the PCB top
+DCJ_CLR = 0.3                             # panel cut-out clearance per side
 RIB_END_KICAD = 80.0                      # ribs end before the rear strip (SWD/UART header pins)
 RIB_X_KICAD = GAP_X_KICAD
 

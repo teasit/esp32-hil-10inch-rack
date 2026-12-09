@@ -1,5 +1,5 @@
 # One rack slot of the HIL bench main board. Included 4× from hil-bench.yaml with
-# vars: n (slot number), hb_pin, aux_pin, en_pin, boot_pin.
+# vars: n (slot number), hb_pin, aux_pin, en_pin, boot_pin, pwr_pin.
 #
 # HB  : DevKit heartbeat, 1 k series + 100 k pull-down on the main board.
 #       Counted in hardware (PCNT; the S3 has exactly 4 units), both edges.
@@ -7,6 +7,13 @@
 # EN / BOOT: through 1 k to the DevKit's EN / boot strapping pin. Open drain,
 #       "on" = pulled low, "off" = released. Never drive them high: the DevKit's
 #       own USB auto-reset circuit pulls the same nets.
+# PWR : EN of the slot's AP2171W 5 V switch (100 k pull-up -> the slot stays powered while
+#       the bench boots or is being flashed). Low = DevKit unpowered.
+#
+# Ownership: EN / BOOT / PWR belong to the test coordinator. Nothing here is a button or
+# switch in Home Assistant; the coordinator calls the API actions in hil-bench.yaml
+# (slot_reset / slot_download_mode / slot_power_cycle / slot_power). HA only sees
+# read-only state (heartbeat, state, power, last action).
 
 sensor:
   - platform: pulse_counter
@@ -28,6 +35,7 @@ text_sensor:
     name: "Slot ${n} state"
     update_interval: 3s
     lambda: |-
+      if (!id(slot${n}_pwr).state) return {"unpowered"};
       const float f = id(slot${n}_hb_rate).state;
       if (std::isnan(f) || f < 0.3f) return {"offline"};
       if (f < 3.0f)  return {"idle"};      // ~1 Hz
@@ -39,6 +47,17 @@ binary_sensor:
     id: slot${n}_aux
     name: "Slot ${n} AUX"
     pin: ${aux_pin}
+  - platform: template             # read-only mirror of the internal power switch
+    name: "Slot ${n} power"
+    device_class: power
+    lambda: return id(slot${n}_pwr).state;
+
+switch:
+  - platform: gpio
+    id: slot${n}_pwr
+    internal: true                 # coordinator only (API action slot_power)
+    pin: ${pwr_pin}
+    restore_mode: ALWAYS_ON
 
 output:
   - platform: gpio
@@ -58,19 +77,30 @@ output:
         open_drain: true
       inverted: true
 
-button:
-  - platform: template
-    name: "Slot ${n} reset"
-    on_press:
+script:
+  - id: slot${n}_reset
+    mode: single
+    then:
+      - script.execute: { id: log_action, msg: "slot ${n}: reset" }
       - output.turn_on: slot${n}_en
       - delay: 100ms
       - output.turn_off: slot${n}_en
-  - platform: template
-    name: "Slot ${n} download mode"
-    on_press:
+  - id: slot${n}_download
+    mode: single
+    then:
+      - script.execute: { id: log_action, msg: "slot ${n}: download mode" }
       - output.turn_on: slot${n}_boot
       - output.turn_on: slot${n}_en
       - delay: 100ms
       - output.turn_off: slot${n}_en
       - delay: 300ms
       - output.turn_off: slot${n}_boot
+  - id: slot${n}_power_cycle
+    mode: single
+    then:
+      - script.execute: { id: log_action, msg: "slot ${n}: power cycle" }
+      - output.turn_off: slot${n}_en       # release EN/BOOT: nothing may back-feed the DevKit
+      - output.turn_off: slot${n}_boot
+      - switch.turn_off: slot${n}_pwr
+      - delay: 1s                          # let the DevKit's 3V3 rail collapse
+      - switch.turn_on: slot${n}_pwr
