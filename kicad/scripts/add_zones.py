@@ -64,8 +64,8 @@ filler.Fill(board.Zones())
 # pour into islands. Every island that is not the main pour of its layer gets a via at a point
 # that lies well inside it AND inside the main pour of the other layer.
 VIA_D, VIA_DRILL = 0.6, 0.3
-INSIDE = FromMM(VIA_D / 2 + 0.15)          # via copper at least 0.15 mm inside both fills
-STEP = FromMM(0.25)
+INSIDE = FromMM(VIA_D / 2)                 # via copper inside both fills; the fills keep 0.3 mm to other nets
+STEP = FromMM(0.1)
 
 
 def deflated(ps):
@@ -109,6 +109,8 @@ def island_groups(z, fills, main):
     holes += [p.GetPosition() for fp in board.GetFootprints() for p in fp.Pads()
               if p.GetNetCode() == z.GetNetCode() and p.HasHole()
               and p.GetAttribute() == pcbnew.PAD_ATTRIB_PTH]
+    # a thermal-relief pad centre lies in a hole of its island -> not counted; such islands hang on
+    # spokes only (DRC starved_thermal) and get their own stitching via
     for h in holes:
         hit = [(L, i) for L, f in fills.items() for i in range(f.OutlineCount())
                if f.Outline(i).PointInside(h, FromMM(0.1))]

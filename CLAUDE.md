@@ -63,7 +63,7 @@ ESP32 HIL test bench: 10" rack, **1U**, **4 slots**. Design overview, BOM and pr
    (no pour there → `via_dangling`).
 5. `python3 kicad/scripts/merge_routing.py && python3 kicad/scripts/add_zones.py` – `add_zones.py` also stitches
    pour islands that tracks cut off (union-find over islands, via into a connected island of the other layer).
-   Fixed GND escapes that must exist before routing (AP2171W pin 2 stubs) come from `place_boards.py`.
+   Fixed GND escapes that must exist before routing (pin 2 stubs of the AP2171W switches and the U2 LDO – boxed in by pins 1/3, otherwise starved thermal / cut-off pour island) come from `place_boards.py`.
 6. DRC: `kicad-cli pcb drc --format json ...` – expected leftovers: courtyard overlap / NPTH-in-courtyard
    (carrier M3 holes inside the DevKit footprint – intended), `silk_edge_clearance` of U1/J6/J9 (overhang the
    board edge on purpose).
@@ -109,8 +109,19 @@ ESP32 HIL test bench: 10" rack, **1U**, **4 slots**. Design overview, BOM and pr
 - `kicad/route/` is not in git; `mkdir -p kicad/route` before splitting.
 - **`freecad/check_collisions.py` used a hard-coded HERE pointing at the main checkout** until 2026-12-09
   – checks run in a worktree silently tested the main repo. Now derived from the script path.
-- No KiCad 3D model for J9 (PJ-102AH) and U8 (TSR3) in the installed library → not in the STEP.
-  FreeCAD has a `DCJack_dummy` box instead; U8 (≈10 mm tall) sits in the rear-right corner outside the carriers.
+- J9 (SparkFun PRT-00119) and U8 (TRACO TSR 3-2450N) use `HIL_Rack:BarrelJack_SparkFun_PRT-00119` /
+  `HIL_Rack:TRACO_TSR3_THT` from `libs/tools/gen_vendor_footprints.py` (stock KiCad pads + vendor STEP).
+  The vendor STEPs (SamacSys/Mouser `LIB_*.zip`) live in `libs/3dmodels/Vendor.3dshapes/`, which is
+  **gitignored** (licence: no redistribution as library parts) → after a fresh clone run the script with the
+  zips in `~/Downloads`, otherwise the board STEP export lacks both models. Transforms were verified via a
+  STEP export (KiCad applies the model z rotation clockwise for positive values).
+  `DCJack_dummy` in FreeCAD is only the collision proxy now; U8 (≈10.8 mm tall, 14 × 7.6 mm) sits in the
+  rear-right corner outside the carriers.
+- Slot standoff holes (main board + carriers) are **plated GND pads** (`MountingHole_3.2mm_M3_ISO14580_Pad`,
+  5.5 mm) so the metal standoffs tie carrier GND to main GND. They sit at carrier y 0.5 / 62.5
+  (`CAR_HOLES`, also hard-coded in `freecad/hil_rack.py`) to keep 0.75 mm copper-to-edge on the carriers.
+  `pth_inside_courtyard` is ignored in the project (these holes are inside the DevKit footprint on purpose).
+- F1 = Bourns SF-1206S250-2 (2.5 A slow-blow chip fuse, 63 V, from the user's Part-DB stock), not a PPTC.
 - Bench MCU footprint `HIL_Rack:ESP32-S3-WROOM-1_HandSolder` is generated from the stock KiCad one by
   `libs/tools/gen_module_handsolder.py` (longer pads, EPAD via a 1.4 mm hole for soldering from the bottom).
   J6 (USB4085) has a 0.12 mm local clearance (set in `place_boards.py`) – its contacts are 0.15 mm apart.

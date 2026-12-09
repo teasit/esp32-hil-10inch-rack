@@ -288,7 +288,7 @@ def assemble_pcbs(doc):
     # M3 x 11 standoffs (dummy) under every carrier
     for n in range(P.N_SLOTS):
         cx = P.SLOT_CX_KICAD[P.N_SLOTS - 1 - n]
-        for hx, hy in ((5.08, 0.0), (17.78, 0.0), (5.08, 63.0), (17.78, 63.0)):
+        for hx, hy in ((5.08, 0.5), (17.78, 0.5), (5.08, 62.5), (17.78, 62.5)):   # = CAR_HOLES in place_boards.py
             x = P.MAIN_X1 - (cx - 11.43 + hx)
             y = P.MAIN_Y0 + 15.0 + hy
             hexs = Part.makePolygon([V(x + 3.175 / math.cos(math.pi / 6) * math.cos(a), y +
@@ -327,7 +327,8 @@ def main():
     lg = add("LightGuide", light_guide(), COLORS["light_guide"], 50)
     brk = add("PSUBracket", psu_bracket(), COLORS["bracket"])
     psu = add("PSU_dummy", psu_dummy(), COLORS["psu"])
-    add("DCJack_dummy", dcjack_dummy(), COLORS["dcjack"])
+    # DC jack: real model (SparkFun PRT-00119) comes with main_board.step; dcjack_dummy() is only the
+    # collision proxy for check_collisions.py
     for o in (frame, lg, brk, psu):
         assert o.Shape.isValid(), o.Label
         print(f"{o.Label}: volume {o.Shape.Volume:.0f} mm3, bbox {o.Shape.BoundBox}")

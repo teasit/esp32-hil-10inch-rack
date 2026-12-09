@@ -72,8 +72,8 @@ New DevKit type: add it to `libs/tools/gen_hil_footprints.py` (geometry + labels
 * 4 slots (53.5 mm pitch, 6.5 mm between the 47 mm carriers): 1 × 6 socket, 4 standoff holes,
   **AP2171W current-limited 5 V switch per slot** (main board → DevKit 5V pin, ~1.1 A limit, on by default
   through a 100 k EN pull-up, the bench can switch it off = power-cycle, shared open-drain fault flag).
-* **Power entry** (front-left seen from the front, J9 CUI PJ-102AH 5.5 × 2.1 mm, centre +, 9–24 V):
-  PTC fuse 2 A hold → SS34 reverse-polarity diode → SMAJ24CA TVS → 47 µF + 10 µF → **TRACO TSR3-2450N**
+* **Power entry** (front-left seen from the front, J9 SparkFun PRT-00119 barrel jack, centre +, 9–24 V):
+  2.5 A slow-blow chip fuse (Bourns SF-1206S250-2, one-shot; 63 V / 50 A) → SS34 reverse-polarity diode → SMAJ24CA TVS → 47 µF + 10 µF → **TRACO TSR3-2450N**
   (5 V / 3 A switching SIP, drop-in 78xx format) → 22 µF + 22 µF → +5V rail. Input voltage measured on IO3 (÷11).
 * **Bench MCU: ESP32-S3-WROOM-1-N8** (U1, hand-solderable footprint `HIL_Rack:ESP32-S3-WROOM-1_HandSolder`:
   edge pads lengthened to 2.5 mm, ground pad soldered through a 1.4 mm hole from the bottom – no reflow oven needed).

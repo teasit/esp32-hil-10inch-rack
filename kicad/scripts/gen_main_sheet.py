@@ -9,7 +9,7 @@ Bench MCU: ESP32-S3-WROOM-1-N8 (no octal PSRAM -> IO35..37 free), hand-solder fo
 HIL_Rack:ESP32-S3-WROOM-1_HandSolder (long pads, EPAD soldered through a hole from the back).
 Flashing over native USB (USB-C J6, IO19/20, data only - VBUS unused), UART0 header as fallback,
 BOOT/EN buttons.
-Power: DC jack J9 on the front panel (5.5x2.1 mm, centre +, 12 V nominal, 9..24 V) -> polyfuse ->
+Power: DC jack J9 on the front panel (5.5x2.1 mm, centre +, 12 V nominal, 9..24 V) -> 2.5 A slow chip fuse ->
 reverse-polarity Schottky -> TVS -> TRACO TSR3-2450N (5 V / 3 A SIP module) -> +5V rail.
 The DevKits are powered from the main board: per slot an AP2171W current-limited switch (on by
 default via EN pull-up, bench can switch it off = power-cycle, shared open-drain fault line).
@@ -46,7 +46,7 @@ R0805 = "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
 C0805 = "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
 C1206 = "Capacitor_SMD:C_1206_3216Metric_Pad1.33x1.80mm_HandSolder"
 SMA = "Diode_SMD:D_SMA_Handsoldering"
-F1812 = "Fuse:Fuse_1812_4532Metric_Pad1.30x3.40mm_HandSolder"
+F1206 = "Fuse:Fuse_1206_3216Metric_Pad1.42x1.75mm_HandSolder"
 SOT235 = "Package_TO_SOT_SMD:SOT-23-5_HandSoldering"
 CP63 = "Capacitor_SMD:CP_Elec_6.3x7.7"
 
@@ -127,16 +127,16 @@ def main():
     P("Device:R", "R18", "5.1k", R0805, 68.58, 190.5, {"1": "CC2", "2": "GND"})
 
     # ------------------------------------------------------------ DC input (front-panel jack) -> 5 V
-    P("Connector:Barrel_Jack_Switch", "J9", "DC in 9-24V (5.5x2.1, centre +)",
-      "Connector_BarrelJack:BarrelJack_CUI_PJ-102AH_Horizontal", 401.32, 40.64,
+    P("Connector:Barrel_Jack_Switch", "J9", "DC in 9-24V (SparkFun PRT-00119, centre +)",
+      "HIL_Rack:BarrelJack_SparkFun_PRT-00119", 401.32, 40.64,
       {"1": "VIN_RAW", "2": "GND", "3": None})
-    P("Device:Polyfuse", "F1", "PTC 2A hold 30V (1812)", F1812, 416.56, 33.02,
+    P("Device:Fuse", "F1", "SF-1206S250-2 (Bourns, 2.5A slow, 63V)", F1206, 416.56, 33.02,
       {"1": "VIN_RAW", "2": "VIN_F"})
     P("Device:D_Schottky", "D1", "SS34 (reverse polarity)", SMA, 429.26, 25.4, {"1": "VIN", "2": "VIN_F"})
     P("Device:D_TVS", "D2", "SMAJ24CA", SMA, 444.5, 40.64, {"1": "VIN", "2": "GND"})
     P("Device:C_Polarized", "C18", "47uF 35V", CP63, 454.66, 40.64, {"1": "VIN", "2": "GND"})
     P("Device:C", "C19", "10uF 50V", C1206, 464.82, 40.64, {"1": "VIN", "2": "GND"})
-    P("Converter_DCDC:TSR3-2450N", "U8", "TSR3-2450N (5V 3A)", "Converter_DCDC:Converter_DCDC_TRACO_TSR2-24xxN_TSR2-24xxxN_THT",
+    P("Converter_DCDC:TSR3-2450N", "U8", "TSR3-2450N (5V 3A)", "HIL_Rack:TRACO_TSR3_THT",
       485.14, 25.4, {"1": "VIN", "2": "GND", "3": "+5V"})
     P("Device:C", "C20", "22uF", C1206, 505.46, 40.64, {"1": "+5V", "2": "GND"})
     P("Device:C", "C21", "22uF", C1206, 515.62, 40.64, {"1": "+5V", "2": "GND"})

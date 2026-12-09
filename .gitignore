@@ -39,3 +39,6 @@ __pycache__/
 *.swp
 .vscode/
 .idea/
+
+# vendor 3D models (SamacSys licence: no redistribution) - recreate with libs/tools/gen_vendor_footprints.py
+kicad/libs/3dmodels/Vendor.3dshapes/

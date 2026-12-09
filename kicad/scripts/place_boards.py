@@ -35,7 +35,8 @@ SLOT_CX = [MAIN_W / 2 + (i - (N_SLOTS - 1) / 2) * SLOT_PITCH for i in range(N_SL
 GAP_X = [(a + b) / 2 for a, b in zip(SLOT_CX, SLOT_CX[1:])]   # between carriers
 CARRIER_Y0 = 15.0                    # main y of carrier local y=0 (DevKit pin-1 row)
 CAR_CX = 11.43                       # carrier centre x (local) = middle of the DevKit rows
-CAR_HOLES = [(5.08, 0.0), (17.78, 0.0), (5.08, 63.0), (17.78, 63.0)]
+# plated 5.5 mm GND pads -> 0.5 mm inside the old NPTH positions (copper 0.75 mm from the carrier edge)
+CAR_HOLES = [(5.08, 0.5), (17.78, 0.5), (5.08, 62.5), (17.78, 62.5)]   # also in freecad/hil_rack.py (standoffs)
 B2B_Y = 57.0                         # local y of the 1x06 board-to-board header
 B2B_N = 6                            # 5V GND HB AUX EN BOOT
 B2B_X1 = CAR_CX - (B2B_N - 1) * 2.54 / 2   # local x of pin 1
@@ -90,7 +91,16 @@ def pad_pos(ref, num):
     return next(p for p in fps[ref].Pads() if p.GetNumber() == num).GetPosition()
 
 
-def new_fp(lib, name, ref, pos, value=None):
+# standoff holes: plated, on GND -> the metal M3 standoffs tie carrier GND to main-board GND.
+# ISO14580 pad = 5.5 mm (hex standoff face / pan head), smallest plated M3 variant.
+STANDOFF_FP = "MountingHole_3.2mm_M3_ISO14580_Pad"
+
+
+def gnd_net_of(ref):
+    return next(p.GetNet() for p in fps[ref].Pads() if p.GetNetname().endswith("/GND"))
+
+
+def new_fp(lib, name, ref, pos, value=None, net=None):
     f = FP_IO.FootprintLoad(str(lib), name)
     f.SetReference(ref)
     f.SetValue(value or name)
@@ -99,6 +109,9 @@ def new_fp(lib, name, ref, pos, value=None):
     f.SetExcludedFromBOM(True)
     f.SetExcludedFromPosFiles(True)
     board.Add(f)
+    if net is not None:
+        for p in f.Pads():
+            p.SetNet(net)
     fps[ref] = f
     return f
 
@@ -147,8 +160,8 @@ for c in CARRIERS:
     outline(o[0] + CAR_X0, o[1] + CAR_Y0, o[0] + CAR_X1, o[1] + CAR_Y1)
     pre = c["ref"]
     for i, (hx, hy) in enumerate(CAR_HOLES):
-        new_fp(KICAD_FP / "MountingHole.pretty", "MountingHole_3.2mm_M3", f"H{pre}0{i + 1}", C(hx, hy))
-    text(f"HIL carrier {c['key'].upper()}", C(CAR_CX, 60.6), 1.0)
+        new_fp(KICAD_FP / "MountingHole.pretty", STANDOFF_FP, f"H{pre}0{i + 1}", C(hx, hy), net=gnd_net_of(uref))
+    text(f"HIL carrier {c['key'].upper()}", C(CAR_CX, 58.8), 1.0)   # between B2B header and standoff pads
     for k, line in enumerate(label.split(", ")):     # under the DevKit, between the socket rows
         text(line, C(CAR_CX, 28.0 + 1.6 * k), 0.8)
     text("BT EN AUX HB GND 5V", C(CAR_CX, 59.3), 0.8, pcbnew.B_SilkS)   # seen from the bottom: pin 1 right
@@ -170,8 +183,8 @@ for n in range(N_SLOTS):
     if abs(ToMM(pad_pos(f"J{n + 1}", B2B_LAST))[0] - ToMM(S(cx, B2B_X1 + (B2B_N - 1) * 2.54, 0))[0]) > 0.01:
         place_pad(f"J{n + 1}", "1", S(cx, B2B_X1, B2B_Y), rot=-90)
     for hx, hy in CAR_HOLES:
-        new_fp(KICAD_FP / "MountingHole.pretty", "MountingHole_3.2mm_M3", f"H{hole_i}", S(cx, hx, hy),
-               "M3 standoff 11 mm")
+        new_fp(KICAD_FP / "MountingHole.pretty", STANDOFF_FP, f"H{hole_i}", S(cx, hx, hy),
+               "M3 standoff 11 mm", net=gnd_net_of(f"J{n + 1}"))
         hole_i += 1
     # status LED + decoupling at the front edge, DIN on the right (chain runs -x in KiCad)
     place(f"LED{n + 1}", M(cx, LED_Y), rot=0)
@@ -210,7 +223,7 @@ place("R19", M(MCU_X + 13.5, ry - 0.5), rot=90)    # EN RC next to pin 3
 place("C12", M(MCU_X + 16.5, ry - 0.5), rot=90)
 place("R20", M(MCU_X - 13.5, 79.0), rot=90)        # IO0 pull-up next to pin 27 (y ~77)
 place("U2", M(131.0, ry), rot=0)                   # AP2112K-3.3
-place("C8", M(127.0, ry), rot=90)
+place("C8", M(126.5, ry), rot=90)                 # 0.5 mm left: room for the U2 GND via
 place("C9", M(135.0, ry), rot=90)
 place("U3", M(141.0, ry - 2.0), rot=0)             # 74AHCT1G125 (WS2812 data 3V3 -> 5V)
 place("C10", M(141.0, ry - 5.5), rot=0)
@@ -229,11 +242,12 @@ place("R35", M(MCU_X - 13.5, 74.8), rot=90)        # slot power fault pull-up (I
 
 # DC input: jack J9 in the front corner outside the light guide (rack X 24..33), mouth 0.5 mm behind
 # the panel front face (board edge is 6 mm behind it -> the jack overhangs the edge by 5.5 mm and
-# sits in a panel cut-out that takes the plug forces). Footprint: pins at y 0..6, mouth at y +13.75.
+# sits in a panel cut-out that takes the plug forces). Footprint: pads along -x of pad 1, mouth 13.2 mm from pad 1.
 DCJ_X = MAIN_W - 8.5                               # 205.5
-place("J9", M(DCJ_X, -5.5 + 13.75), rot=180)
+place("J9", M(DCJ_X, 8.1), rot=-90)                # SparkFun PRT-00119: pad 1 (rear), mouth 13.2 mm in front
+#                                                    -> main y -5.1; sleeve pad 2 keeps 0.5 mm to the edge
 # protection under the carrier-1 edge (flat SMD only), right of its breakout row (x 201.2)
-place("F1", M(208.0, 62.0), rot=90)                # polyfuse 1812
+place("F1", M(208.0, 62.0), rot=90)                # Bourns SF-1206S250-2 chip fuse (Part-DB stock)
 place("D1", M(208.0, 70.0), rot=90)                # SS34 reverse polarity
 place("D2", M(204.5, 70.0), rot=90)                # SMAJ24CA TVS
 place("C19", M(204.5, 63.0), rot=90)               # 10uF 50V 1206
@@ -298,7 +312,7 @@ def bbox_of(item, grow=0.0):
 
 
 main_fps = [f for f in fps.values() if MAIN_BOX.Contains(f.GetPosition()) and not f.IsBoardOnly()]
-pad_boxes = [bbox_of(p, 0.2) for f in main_fps for p in f.Pads()]
+pad_boxes = [bbox_of(p, 0.2) for f in fps.values() if MAIN_BOX.Contains(f.GetPosition()) for p in f.Pads()]
 crt, crt_poly = {}, {}
 for f in main_fps:
     f.BuildCourtyardCaches()
@@ -387,10 +401,11 @@ for uref in (c["uref"] for c in CARRIERS):
         board.Add(t)
 
 # ---------------------------------------------------------------- GND escape of the slot switches
-# GND is not autorouted (pours only). Pin 2 (GND) of the SOT-23-5 AP2171W sits between pins 1 and 3,
-# whose tracks can box it in -> fixed stub + via to the B.Cu pour before routing.
-for n in range(N_SLOTS):
-    pad = next(p for p in fps[f"U{n + 4}"].Pads() if p.GetNumber() == "2")
+# GND is not autorouted (pours only). Pin 2 (GND) of the SOT-23-5 AP2171W switches and the AP2112K LDO
+# sits between pins 1 and 3, whose tracks box it in (starved thermal / pour island) -> fixed stub + via
+# to the B.Cu pour before routing.
+for ref in [f"U{n + 4}" for n in range(N_SLOTS)] + ["U2"]:
+    pad = next(p for p in fps[ref].Pads() if p.GetNumber() == "2")
     vpos = pad.GetPosition() + mm(-(ToMM(pad.GetSize().x) / 2 + 0.75), 0)   # via 0.45 mm off the pad edge
     t = pcbnew.PCB_TRACK(board)
     t.SetStart(pad.GetPosition()); t.SetEnd(vpos)

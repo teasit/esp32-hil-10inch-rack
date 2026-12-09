@@ -47,13 +47,13 @@ for name in ns["CARRIER_BOARDS"]:
         pcb[f"slot{n + 1}_{name}"] = list(sh.Solids)
 
 mech = {"RackFrame": ns["rack_frame"](), "LightGuide": ns["light_guide"](),
-        "PSUBracket": ns["psu_bracket"](), "PSU_dummy": ns["psu_dummy"](),
-        "DCJack_dummy": ns["dcjack_dummy"]()}
+        "PSUBracket": ns["psu_bracket"](), "PSU_dummy": ns["psu_dummy"]()}
+# the DC jack is checked as its real model (SparkFun PRT-00119 STEP inside main_board.step)
 # standoffs as cylinders (hex across corners)
 so = []
 for n in range(P.N_SLOTS):
     cx = P.SLOT_CX_KICAD[P.N_SLOTS - 1 - n]
-    for hx, hy in ((5.08, 0.0), (17.78, 0.0), (5.08, 63.0), (17.78, 63.0)):
+    for hx, hy in ((5.08, 0.5), (17.78, 0.5), (5.08, 62.5), (17.78, 62.5)):   # CAR_HOLES in place_boards.py
         x = P.MAIN_X1 - (cx - 11.43 + hx)
         y = P.MAIN_Y0 + 15.0 + hy
         so.append(Part.makeCylinder(3.175 / math.cos(math.pi / 6), P.STANDOFF_H - 0.02,
