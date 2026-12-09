@@ -45,6 +45,7 @@ CARRIER_BOARDS = {
     "carrier_pico": "ESP32-PICO-DevKitM-2",
     "carrier_h2": "ESP32-H2-DevKitM-1",
     "carrier_c2": "ESP8684-DevKitC-02",
+    "carrier_pico2w": "Raspberry Pi Pico 2 W",
 }
 # carrier shown in slot 1..4 (left to right, front view). Every slot also holds hidden
 # links to all other carriers: toggle visibility (space bar) in the tree to try them.

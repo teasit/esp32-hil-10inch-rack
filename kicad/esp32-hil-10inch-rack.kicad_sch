@@ -1696,6 +1696,15 @@
 			(effects (font (size 1.27 1.27)) (justify left top)))
 		(instances (project "esp32-hil-10inch-rack" (path "/47f241a3-8dd5-49b5-9ec3-aa4e4f4e3d66" (page "9"))))
 	)
+	(sheet (at 190.0 140.0) (size 60.0 30.0)
+		(stroke (width 0.0006) (type default)) (fill (color 0 0 0 0.0000))
+		(uuid "e9d79571-507e-4bbf-a8c3-14735f1ee1f0")
+		(property "Sheetname" "Carrier PICO2W" (at 192.54 138.73 0)
+			(effects (font (size 1.27 1.27)) (justify left bottom)))
+		(property "Sheetfile" "carrier_pico2w.kicad_sch" (at 192.54 171.27 0)
+			(effects (font (size 1.27 1.27)) (justify left top)))
+		(instances (project "esp32-hil-10inch-rack" (path "/47f241a3-8dd5-49b5-9ec3-aa4e4f4e3d66" (page "10"))))
+	)
 	(sheet_instances
 		(path "/"
 			(page "1")

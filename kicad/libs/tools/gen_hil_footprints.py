@@ -25,6 +25,8 @@ LABEL_DX = 2.0          # label distance from the pad centre: clears the socket 
 SOCKET_H = 8.5          # female socket height (DevKit model Z offset)
 M3D_SOCK = "${KICAD10_3DMODEL_DIR}/Connector_PinSocket_2.54mm.3dshapes/PinSocket_1x%02d_P2.54mm_Vertical.step"
 M3D_DEVKIT = "${KIPRJMOD}/libs/3dmodels/Espressif_DevKits.3dshapes/%s.step"
+M3D_HEADER = "${KICAD10_3DMODEL_DIR}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x%02d_P2.54mm_Vertical.step"
+HDR_H = 2.5             # plastic of the male header soldered to the DevKit (DevKit PCB bottom = SOCKET_H + HDR_H)
 
 # Footprint origin = carrier frame origin (same for every carrier, so all carriers
 # share outline, mounting holes and board-to-board header). The DevKit is placed
@@ -33,7 +35,12 @@ M3D_DEVKIT = "${KIPRJMOD}/libs/3dmodels/Espressif_DevKits.3dshapes/%s.step"
 #   outline = DevKit PCB outline relative to its pin 1 (F.Fab only)
 #   left/right = breakout silkscreen labels top->bottom (left row = pads 1..n,
 #                right row = pads 2n..n+1, Espressif numbering)
-# Sources: Espressif user guides / dimension drawings (docs.espressif.com, esp-dev-kits).
+#   rot180 = board sits turned by 180 deg (pin 1 is NOT at the antenna end, e.g. Raspberry Pi Pico):
+#                left row = pads n+1..2n, right row = pads n..1 (top->bottom), see pad_numbers()
+#   step = (path, x, y, z, rot_z) instead of the Espressif_DevKits model: vendor model, offset
+#          relative to (dx, dy) / socket top, plus male header models (the vendor model has none)
+# Sources: Espressif user guides / dimension drawings (docs.espressif.com, esp-dev-kits),
+# Raspberry Pi Pico 2 W datasheet for the Pico.
 BOARDS = {
     "ESP32-S3-DevKitC-1": dict(
         model="ESP32-S3-DevKitC", n=22, row=22.86, outline=(-1.5, -7.01, 24.36, 62.80),
@@ -72,7 +79,26 @@ BOARDS = {
         left="GND 3V3 3V3 RST GND 4 5 6 7 GND 8 9 5V 5V GND".split(),
         right="GND 0 1 2 3 GND 10 GND RX TX GND 18 NC GND GND".split(),
     ),
+    # Raspberry Pi Pico 2 W (also Pico 2 / Pico W / Pico: same pinout and outline). Pin 1 is at the USB end,
+    # the antenna at the pin 20/21 end -> turned by 180 deg so the antenna faces the front panel like
+    # the ESP antennas. Same 0.7" rows and position as the ESP32-PICO carrier (M3 heads clear the sockets).
+    # Top-left pad in the carrier = Pico pin 21; board corner 1.61 / 1.37 mm from it.
+    # 3D: official Raspberry Pi Pico 2 model (MIT, no RM2 can), centred, USB towards +y -> turned 180 deg.
+    "RPi-Pico-2-W": dict(
+        n=20, row=17.78, dx=2.54, dy=5.08, rot180=True, outline=(-1.61, -1.37, 19.39, 49.63),
+        step=("${KIPRJMOD}/libs/3dmodels/RaspberryPi.3dshapes/rpi_pico2.step", 8.89, 24.13, HDR_H, 180),
+        left="16 17 GND 18 19 20 21 GND 22 RUN 26 27 AGND 28 VREF 3V3 3V3EN GND VSYS VBUS".split(),
+        right="15 14 GND 13 12 11 10 GND 9 8 7 6 GND 5 4 3 2 GND 1 0".split(),
+    ),
 }
+
+
+def pad_numbers(b):
+    """pad numbers of the left / right DevKit row, top -> bottom (carrier frame)"""
+    n = b["n"]
+    if b.get("rot180"):
+        return [str(n + 1 + i) for i in range(n)], [str(n - i) for i in range(n)]
+    return [str(i + 1) for i in range(n)], [str(2 * n - i) for i in range(n)]
 
 
 def u():
@@ -103,10 +129,10 @@ def pad(num, x, y):
             f'\t\t(layers "*.Cu" "*.Mask") (remove_unused_layers no) (uuid "{u()}"))\n')
 
 
-def model(path, x=0.0, y=0.0, z=0.0):
+def model(path, x=0.0, y=0.0, z=0.0, rx=0, rz=0):
     # KiCad 3D offset Y axis points up (opposite to footprint Y)
     return (f'\t(model "{path}"\n\t\t(offset (xyz {x:.3f} {-y:.3f} {z:.3f}))\n'
-            f'\t\t(scale (xyz 1 1 1))\n\t\t(rotate (xyz 0 0 0)))\n')
+            f'\t\t(scale (xyz 1 1 1))\n\t\t(rotate (xyz {rx} 0 {rz})))\n')
 
 
 def carrier(name, b):
@@ -128,9 +154,10 @@ def carrier(name, b):
     s += text("Reference", "REF**", cx, ylast + 3.5, "F.SilkS")
     s += text("Value", f"DevKitCarrier_{name}", cx, (dy + ylast) / 2, "F.Fab", size=0.8, thick=0.12)
     # pads: DevKit rows and breakout rows share numbers
+    lnum, rnum = pad_numbers(b)
     for i in range(n):
         y = dy + i * PITCH
-        left, right = str(i + 1), str(2 * n - i)
+        left, right = lnum[i], rnum[i]
         s += pad(left, xa, y) + pad(left, xl, y)
         s += pad(right, xb, y) + pad(right, xr, y)
         s += text("user", b["left"][i], xl - LABEL_DX, y, "F.SilkS", size=ls, thick=0.15, justify="right")
@@ -138,8 +165,12 @@ def carrier(name, b):
     # socket body outlines (silk) and courtyard
     for x in (xl, xa, xb, xr):
         s += rect(x - 1.33, dy - 1.33, x + 1.33, ylast + 1.33, "F.SilkS")
-    s += line(xl - 1.6, dy - 1.6, xl - 0.6, dy - 1.6, "F.SilkS")  # pin-1 marks
-    s += line(xa - 1.6, dy - 1.6, xa - 0.6, dy - 1.6, "F.SilkS")
+    if b.get("rot180"):     # pin-1 marks (pin 1 bottom right)
+        s += line(xb + 0.6, ylast + 1.6, xb + 1.6, ylast + 1.6, "F.SilkS")
+        s += line(xr + 0.6, ylast + 1.6, xr + 1.6, ylast + 1.6, "F.SilkS")
+    else:
+        s += line(xl - 1.6, dy - 1.6, xl - 0.6, dy - 1.6, "F.SilkS")
+        s += line(xa - 1.6, dy - 1.6, xa - 0.6, dy - 1.6, "F.SilkS")
     # (no texts above pin 1: that is the board edge for most carriers)
     x1, y1, x2, y2 = b["outline"]
     s += rect(dx + x1, dy + y1, dx + x2, dy + y2, "F.Fab", 0.1)    # DevKit PCB outline
@@ -147,7 +178,13 @@ def carrier(name, b):
     s += text("user", "${REFERENCE}", cx, (dy + ylast) / 2 + 2, "F.Fab", size=1.0)
     for x in (xl, xa, xb, xr):
         s += model(M3D_SOCK % n, x, dy)
-    s += model(M3D_DEVKIT % b["model"], dx, dy, SOCKET_H)
+    if "step" in b:
+        path, mx, my, mz, mrot = b["step"]
+        s += model(path, dx + mx, dy + my, SOCKET_H + mz, rz=mrot)
+        for x in (xa, xb):  # male headers under the DevKit, turned over: plastic on the socket, long pins down
+            s += model(M3D_HEADER % n, x, ylast, SOCKET_H + HDR_H, rx=180)
+    else:
+        s += model(M3D_DEVKIT % b["model"], dx, dy, SOCKET_H)
     s += ")\n"
     return s
 

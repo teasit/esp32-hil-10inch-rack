@@ -6,6 +6,9 @@ ref        reference number: U<ref>01 (DevKit + sockets), J<ref>01 (B2B header),
 symbol     lib_id of the DevKit symbol; footprint = HIL_Rack:DevKitCarrier_<fp>
 hb, aux    symbol pin numbers wired to the B2B header (heartbeat GPIO, spare GPIO)
 boot_gpio  strapping pin for download mode (GPIO0 on ESP32/S3, GPIO9 on C2/C3/C6/H2) -> B2B pin 6
+boot_tp    boot signal is not on the DevKit headers (Raspberry Pi Pico: BOOTSEL = test pad TP6 on the
+           Pico's bottom side) -> net boot_gpio goes to a THT solder pad TP<ref>01 at the carrier's rear
+           edge for a short wire to that test pad
 origin     carrier frame origin in the KiCad board (mm) = footprint origin
 fits       DevKits this carrier takes
 
@@ -36,6 +39,11 @@ CARRIERS = [
     dict(key="c2", boot_gpio="GPIO9", sheet="Carrier C2", ref=7, symbol="HIL_DevKits:ESP8684-DevKitC-02",
          fp="ESP8684-DevKitC-02", hb="24", aux="26", hb_gpio="GPIO10", aux_gpio="GPIO3",
          fits="ESP8684-DevKitC-02"),
+    # Raspberry Pi Pico 2 W (RP2350): 5V -> VSYS (pin 39, VBUS->VSYS Schottky on the Pico blocks backfeed),
+    # EN -> RUN (pin 30), HB = GP22 (pin 29), AUX = GP28/ADC2 (pin 34), BOOT -> wire to TP6 (BOOTSEL)
+    dict(key="pico2w", boot_gpio="BOOTSEL", boot_tp=True, sheet="Carrier PICO2W", ref=8,
+         symbol="HIL_DevKits:RPi-Pico-2-W", fp="RPi-Pico-2-W", hb="29", aux="34", hb_gpio="GP22",
+         aux_gpio="GP28", fits="Raspberry Pi Pico 2 W, also Pico 2 / W / 1"),
 ]
 
 # carriers sit in one row below the main board in the KiCad file, 60 mm apart

@@ -36,7 +36,7 @@ the LEDs and – through a switch per slot – the DevKits. A status RGB LED per
 | `kicad/scripts/export_boards.py` | Splits the layout into one `.kicad_pcb` per board → `kicad/export/*.step`, `*-gerbers.zip` |
 | `kicad/scripts/merge_routing.py` | Copies tracks from `kicad/route/*.kicad_pcb` (per-board Freerouting runs) back into the layout |
 | `freecad/check_collisions.py` | Headless interference check (printed parts vs. every PCB solid) and 1U height check |
-| `freecad/hil_rack.FCStd` | Full assembly (frame, light guide, bracket, PSU dummy, main board, carriers, standoffs). Every slot holds links to all 7 carriers, only the one in `SLOT_BOARDS` is visible – toggle others with the space bar to check them. Rebuild it **inside the FreeCAD GUI** (`exec(open("freecad/hil_rack.py").read())`): a headless FreeCADCmd run stores no colours/visibility and the PCBs will not display |
+| `freecad/hil_rack.FCStd` | Full assembly (frame, light guide, bracket, PSU dummy, main board, carriers, standoffs). Every slot holds links to all 8 carriers, only the one in `SLOT_BOARDS` is visible – toggle others with the space bar to check them. Rebuild it **inside the FreeCAD GUI** (`exec(open("freecad/hil_rack.py").read())`): a headless FreeCADCmd run stores no colours/visibility and the PCBs will not display |
 | `freecad/hil_params.py` | All mechanical dimensions (shared frame, see header) |
 | `freecad/hil_rack.py` | Builds RackFrame, LightGuide, PSUBracket, PSU dummy and the assembly with the PCB STEPs |
 | `freecad/out/` | STEP + STL of the printable parts |
@@ -60,10 +60,25 @@ the LEDs and – through a switch per slot – the DevKits. A status RGB LED per
 | `carrier_pico` | ESP32-PICO-DevKitM-2 | GPIO20 | GPIO19 | 4 × 1×18 (17.78) |
 | `carrier_h2` | ESP32-H2-DevKitM-1 | GPIO12 | GPIO22 | 4 × 1×15 (22.86) |
 | `carrier_c2` | ESP8684-DevKitC-02 v1.0 | GPIO10 | GPIO3 | 4 × 1×15 (22.86) |
+| `carrier_pico2w` | Raspberry Pi Pico 2 W (also Pico 2, Pico W, Pico) | GP22 | GP28 (ADC2) | 4 × 1×20 (17.78) |
 
 ESP8684-DevKitM-1 has the same header layout as ESP32-C3-DevKitM-1 (only right pin 14 differs:
 GPIO19 on the C3, GND on the ESP8684 – breakout label "19/G"), so both use `carrier_c3`.
 The PICO DevKit sits 5.08 mm further back so the M3 screw heads clear its sockets.
+
+`carrier_pico2w` (Raspberry Pi Pico 2 W, RP2350; same layout as Pico 2 / Pico W / Pico):
+* The Pico sits **turned by 180°** (pin 1 / USB at the rear, antenna at the front like the ESP antennas),
+  same rows and position as `carrier_pico`. Its pads are numbered like the Pico (generator option `rot180`).
+* 5V → **VSYS** (pin 39). The Pico's VBUS→VSYS Schottky keeps the slot supply out of the USB cable;
+  as with the DevKits, a power cycle only works if the USB cable carries no VBUS. VBUS (pin 40) is
+  only on the breakout.
+* EN → **RUN** (pin 30, ~50 k internal pull-up), HB = GP22 (pin 29), AUX = GP28/ADC2 (pin 34).
+* BOOT: BOOTSEL is not on the headers (the BOOTSEL button pulls the flash chip select low). The carrier has a THT solder
+  pad **TP801 "BOOTSEL"** at its rear edge; solder a short thin wire from it to test pad **TP6** on the
+  bottom of the Pico (next to the BOOTSEL button, see Pico 2 W datasheet fig. 5). Holding it low during
+  RUN release starts the USB mass-storage/picotool bootloader. Without the wire, `picotool reboot -f -u`
+  or the 1200-baud touch reaches the bootloader as long as the running firmware has USB stdio.
+* 3D: official Raspberry Pi Pico 2 model (no RM2 can) on two 1×20 male header models.
 Pinouts/dimensions from the Espressif user guides and dimension drawings.
 
 New DevKit type: add it to `libs/tools/gen_hil_footprints.py` (geometry + labels) and
@@ -182,5 +197,5 @@ scripts strip items from the file text instead and exit with `os._exit(0)`.
 
 ## Ordering
 `python3 kicad/scripts/export_boards.py` → `kicad/export/<board>-gerbers.zip`, one zip per
-board, upload each as its own JLCPCB order (5 pcs minimum each): `main_board` plus the 7
-carriers `carrier_{s3,c6,c3,esp32,pico,h2,c2}` = 8 orders. All THT parts are hand-soldered.
+board, upload each as its own JLCPCB order (5 pcs minimum each): `main_board` plus the 8
+carriers `carrier_{s3,c6,c3,esp32,pico,h2,c2,pico2w}` = 9 orders. All THT parts are hand-soldered.

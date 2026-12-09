@@ -36,6 +36,8 @@ spec.loader.exec_module(fpgen)
 
 ROOT = HERE / "esp32-hil-10inch-rack.kicad_sch"
 B2B_SYM = "Connector:Conn_01x06_Pin"
+TP_SYM = "Connector:TestPoint"
+TP_FP = "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm"
 HIL_LIB = HERE / "libs/HIL_DevKits.kicad_sym"
 ESP_LIB = HERE / "libs/Espressif_DevKits.kicad_sym"
 PROJECT = "esp32-hil-10inch-rack"
@@ -44,7 +46,9 @@ PROJECT = "esp32-hil-10inch-rack"
 UART = {"ESP32-PICO-DevKitM-2": ("GPIO1/U0TXD", "GPIO3/U0RXD"),
         "ESP32-H2-DevKitM-1": ("GPIO24/U0TXD", "GPIO23/U0RXD"),
         "ESP8684-DevKitC-02": ("GPIO20/U0TXD", "GPIO19/U0RXD")}
-DESCR = {"ESP32-PICO-DevKitM-2": "ESP32-PICO-DevKitM-2 (ESP32-PICO-MINI-02), 2x18 pins, rows 17.78 mm",
+DATASHEET = {"RPi-Pico-2-W": "https://datasheets.raspberrypi.com/picow/pico-2-w-datasheet.pdf"}
+DESCR = {"RPi-Pico-2-W": "Raspberry Pi Pico 2 W (RP2350, also Pico 2 / Pico W / Pico), 2x20 pins, rows 17.78 mm",
+         "ESP32-PICO-DevKitM-2": "ESP32-PICO-DevKitM-2 (ESP32-PICO-MINI-02), 2x18 pins, rows 17.78 mm",
          "ESP32-H2-DevKitM-1": "ESP32-H2-DevKitM-1 (ESP32-H2-MINI-1), 2x15 pins, rows 22.86 mm",
          "ESP8684-DevKitC-02": "ESP8684-DevKitC-02 (ESP8684-WROOM-02C), 2x15 pins, rows 22.86 mm"}
 
@@ -59,7 +63,10 @@ def pin_def(label, board):
          "G": ("GND", "power_in"), "RST": ("EN", "input"), "EN": ("EN", "input"),
          "NC": ("NC", "no_connect"), "VBAT": ("VBAT", "passive"),
          "TX": (tx, "bidirectional"), "RX": (rx, "bidirectional"),
-         "VP": ("GPIO36/SENSOR_VP", "input"), "VN": ("GPIO39/SENSOR_VN", "input")}
+         "VP": ("GPIO36/SENSOR_VP", "input"), "VN": ("GPIO39/SENSOR_VN", "input"),
+         # Raspberry Pi Pico
+         "RUN": ("RUN", "input"), "VSYS": ("VSYS", "power_in"), "VBUS": ("VBUS", "passive"),
+         "AGND": ("AGND", "passive"), "VREF": ("ADC_VREF", "passive"), "3V3EN": ("3V3_EN", "passive")}
     if label in m:
         return m[label]
     if label.isdigit():
@@ -74,6 +81,8 @@ def font(size=1.27):
 def make_symbol(board):
     b = fpgen.BOARDS[board]
     n = b["n"]
+    lnum, rnum = fpgen.pad_numbers(b)
+    label = dict(zip(lnum + rnum, b["left"] + b["right"]))
     top = (n - 1) // 2 * 2.54
     ys = [round(top - i * 2.54, 2) for i in range(n)]
     w = 15.24
@@ -81,15 +90,16 @@ def make_symbol(board):
          f'\t\t(property "Reference" "U" (at {-w + 2.54} {ys[0] + 3.81} 0) {font()})\n'
          f'\t\t(property "Value" "{board}" (at {w - 2.54} {ys[0] + 3.81} 0) {font()})\n'
          f'\t\t(property "Footprint" "HIL_Rack:DevKitCarrier_{board}" (at 0 0 0) (hide yes) {font()})\n'
-         f'\t\t(property "Datasheet" "https://docs.espressif.com/projects/esp-dev-kits/" (at 0 0 0) (hide yes) {font()})\n'
+         f'\t\t(property "Datasheet" "{DATASHEET.get(board, "https://docs.espressif.com/projects/esp-dev-kits/")}" '
+         f'(at 0 0 0) (hide yes) {font()})\n'
          f'\t\t(property "Description" "{DESCR[board]}" (at 0 0 0) (hide yes) {font()})\n'
          f'\t\t(symbol "{board}_0_1"\n\t\t\t(rectangle (start {-w + 2.54} {ys[0] + 2.54}) (end {w - 2.54} {ys[-1] - 2.54})\n'
          f'\t\t\t\t(stroke (width 0.254) (type default)) (fill (type background))))\n'
          f'\t\t(symbol "{board}_1_1"\n')
     pins = []
-    for i in range(n):
-        pins.append((str(i + 1), b["left"][i], -w, ys[i], 0))
-        pins.append((str(2 * n - i), b["right"][i], w, ys[i], 180))
+    for i in range(n):     # symbol: pins 1..n left, 2n..n+1 right (top->bottom), whatever the board orientation
+        pins.append((str(i + 1), label[str(i + 1)], -w, ys[i], 0))
+        pins.append((str(2 * n - i), label[str(2 * n - i)], w, ys[i], 180))
     for num, lab, x, y, a in sorted(pins, key=lambda p: int(p[0])):
         name, typ = pin_def(lab, board)
         s += (f'\t\t\t(pin {typ} line (at {x} {y} {a}) (length 2.54)\n'
@@ -136,7 +146,7 @@ def net_of(name):
     if g:
         return g.group(0)
     return {"3V3": "+3V3", "5V": "+5V", "GND": "GND", "EN": "EN", "CHIP_PU": "EN",
-            "EN/RESET": "EN", "RST": "EN"}.get(name, name.split("/")[0])
+            "EN/RESET": "EN", "RST": "EN", "RUN": "EN", "VSYS": "+5V"}.get(name, name.split("/")[0])
 
 
 def instance(lib_id, ref, value, fp, x, y, pins, path, ref_hidden=False, extra=""):
@@ -165,6 +175,8 @@ def stub_label(px, py, a, net, shape="label"):
 
 def sheet(c, root_uuid, sheet_uuid):
     libs = {B2B_SYM: load_symbol(B2B_SYM), "power:PWR_FLAG": load_symbol("power:PWR_FLAG")}
+    if c.get("boot_tp"):
+        libs[TP_SYM] = load_symbol(TP_SYM)
     dev = lib_symbol(c["symbol"])
     path = f"/{root_uuid}/{sheet_uuid}"
     body = ""
@@ -190,9 +202,14 @@ def sheet(c, root_uuid, sheet_uuid):
     jp = pins_of(libs[B2B_SYM])
     body += instance(B2B_SYM, c["jref"], "B2B 1x06 male (bottom)",
                      "Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical", jx, jy, jp, path)
-    assert c["boot_gpio"] in {net_of(p["name"]) for p in pins}, (c["key"], c["boot_gpio"])
+    assert c.get("boot_tp") or c["boot_gpio"] in {net_of(p["name"]) for p in pins}, (c["key"], c["boot_gpio"])
     for p, net in zip(sorted(jp, key=lambda p: int(p["num"])), ("+5V", "GND", "HB", "AUX", "EN", c["boot_gpio"])):
         body += stub_label(round(jx + p["x"], 2), round(jy - p["y"], 2), p["a"], net)
+    if c.get("boot_tp"):   # boot signal not on the headers: solder pad for a wire to the DevKit's test pad
+        tx, ty = 205.74, 101.6
+        tp = pins_of(libs[TP_SYM])
+        body += instance(TP_SYM, f"TP{c['ref']}01", f"{c['boot_gpio']} (wire to Pico TP6)", TP_FP, tx, ty, tp, path)
+        body += stub_label(round(tx + tp[0]["x"], 2), round(ty - tp[0]["y"], 2), tp[0]["a"], c["boot_gpio"])
     # power flags
     nets = {net_of(p["name"]) for p in pins}
     for i, net in enumerate(n for n in ("+5V", "GND", "+3V3") if n in nets):
@@ -203,11 +220,14 @@ def sheet(c, root_uuid, sheet_uuid):
     note = (f"HIL carrier for: {c['fits']}\\nB2B header {c['jref']} (bottom side, to main board slot socket): "
             f"1 +5V, 2 GND, 3 HB = {c['hb_gpio']} (heartbeat), 4 AUX = {c['aux_gpio']}, 5 EN, 6 BOOT = {c['boot_gpio']}\\n"
             f"Breakout sockets next to the DevKit sockets are part of the footprint (same pad numbers).")
+    if c.get("boot_tp"):
+        note += (f"\\n{c['boot_gpio']} is not on the headers: solder a short wire from TP{c['ref']}01 "
+                 f"(carrier rear edge) to test pad TP6 on the bottom of the Pico.")
     body += (f'\t(text "{note}" (at 30.48 30.48 0) (effects (font (size 1.27 1.27)) (justify left bottom)) '
              f'(uuid "{u()}"))\n')
     out = (f'(kicad_sch\n\t(version 20260101)\n\t(generator "eeschema")\n\t(generator_version "10.0")\n'
            f'\t(uuid "{sheet_uuid}")\n\t(paper "A4")\n\t(lib_symbols\n{dev}\n{libs[B2B_SYM]}\n'
-           f'{libs["power:PWR_FLAG"]}\n\t)\n{body}\t(sheet_instances (path "/" (page "1")))\n'
+           f'{libs["power:PWR_FLAG"]}\n{libs.get(TP_SYM, "")}\t)\n{body}\t(sheet_instances (path "/" (page "1")))\n'
            f'\t(embedded_fonts no)\n)\n')
     return out
 

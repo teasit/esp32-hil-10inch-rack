@@ -25,11 +25,14 @@ ESP32 HIL test bench: 10" rack, **1U**, **4 slots**. Design overview, BOM and pr
 | Colours of printed parts | `COLORS` in `freecad/hil_rack.py` |
 
 ## Coordinate frames
-- KiCad board file holds **8 boards** (separate Edge.Cuts): main origin (50,50), carriers in a row at
+- KiCad board file holds **9 boards** (separate Edge.Cuts): main origin (50,50), carriers in a row at
   y=170, x = 60, 120, … (order of `carriers.py`). `export_boards.py` selects boards by region.
 - Carrier frame = footprint origin, identical for all carriers (outline, holes, B2B header). S3/C6/C3/H2/C2:
   DevKit pin 1 at (0,0); ESP32-DevKitC at (-1.27,0) (25.4 mm rows); PICO at (2.54,5.08) – moved back so
-  the M3 screw heads at (5.08,0) clear its socket.
+  the M3 screw heads at (5.08,0) clear its socket. Raspberry Pi Pico 2 W (`pico2w`): same rows/position, but
+  turned 180° (`rot180` in `gen_hil_footprints.py`) – top-left pad (2.54,5.08) is Pico pin **21**, pin 1 is
+  bottom right; the symbol keeps Pico numbering. Its BOOT line has no header pin: `boot_tp` in `carriers.py`
+  adds solder pad TP801 (wire to the Pico's TP6/BOOTSEL), placed by `place_boards.py` (`BOOT_TP_Y`).
 - Rack frame (FreeCAD): X across seen from the front, Y into the rack (panel front face Y=0), Z up
   (panel bottom Z=0). KiCad main board maps with a **180° rotation**: `X = 234 - x_kicad`, `Y = 6 + y_kicad`.
   Hence slot 1 is the **rightmost** slot in KiCad = leftmost seen from the rack front.
@@ -71,6 +74,12 @@ ESP32 HIL test bench: 10" rack, **1U**, **4 slots**. Design overview, BOM and pr
 8. FreeCAD: run `freecad/hil_rack.py` **inside the GUI** (MCP `execute_code` with
    `exec(open(...).read(), {"__file__": ..., "__name__": "hil"})`), then `doc.save()`.
 9. `freecad/check_collisions.py` **headless** (FreeCADCmd) – interference + 1U height check.
+
+- **Adding a board without re-routing the others**: `place_boards.py` strips every track. When only a new
+  carrier is added, snapshot the master's segment/via/arc items first, re-place (positions of existing
+  footprints are deterministic – compare them), route only the new board in `kicad/route/`, then write
+  saved items + the new route items back (what `merge_routing.py` does for route/ files only), then `add_zones.py`.
+  The footprint generator rewrites every `.kicad_mod` with new UUIDs – revert the untouched ones.
 
 ## Pitfalls hit so far
 - **pcbnew SWIG (KiCad 10 / Py 3.15) breaks after `BOARD.Remove()`**: afterwards containers return raw
@@ -152,4 +161,4 @@ ESP32 HIL test bench: 10" rack, **1U**, **4 slots**. Design overview, BOM and pr
 - Heartbeat/AUX GPIOs per carrier: see table in README (chosen to avoid strapping/USB/UART/flash pins).
 - Unverified carrier geometry: H2 pin-1 offset/USB positions and PICO outline are read from drawings
   (affects only 3D model / F.Fab, not the pads). Header pitch/row spacing are confirmed.
-- Each carrier is a separate JLCPCB design (8 orders). Panelising carriers would be cheaper – not done.
+- Each carrier is a separate JLCPCB design (9 orders). Panelising carriers would be cheaper – not done.

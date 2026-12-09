@@ -41,6 +41,7 @@ B2B_Y = 57.0                         # local y of the 1x06 board-to-board header
 B2B_N = 6                            # 5V GND HB AUX EN BOOT
 B2B_X1 = CAR_CX - (B2B_N - 1) * 2.54 / 2   # local x of pin 1
 B2B_LAST = str(B2B_N)
+BOOT_TP_Y = 63.5                     # local y of the BOOTSEL solder pad (carriers with boot_tp, carriers.py)
 LED_Y = 6.0
 CLIP_Y = 9.5
 CLIP_X = [SLOT_CX[0] - 10.4] + [cx + 10.4 for cx in SLOT_CX]
@@ -161,6 +162,9 @@ for c in CARRIERS:
     pre = c["ref"]
     for i, (hx, hy) in enumerate(CAR_HOLES):
         new_fp(KICAD_FP / "MountingHole.pretty", STANDOFF_FP, f"H{pre}0{i + 1}", C(hx, hy), net=gnd_net_of(uref))
+    if c.get("boot_tp"):   # boot pad for a wire to the DevKit's test pad (Pico TP6), rear edge between the standoffs
+        place(f"TP{pre}01", C(CAR_CX, BOOT_TP_Y)).Reference().SetVisible(False)
+        text(c["boot_gpio"], C(CAR_CX, BOOT_TP_Y - 2.3), 0.8)
     text(f"HIL carrier {c['key'].upper()}", C(CAR_CX, 58.8), 1.0)   # between B2B header and standoff pads
     for k, line in enumerate(label.split(", ")):     # under the DevKit, between the socket rows
         text(line, C(CAR_CX, 28.0 + 1.6 * k), 0.8)
