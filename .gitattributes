@@ -1,6 +1,5 @@
 # Text files: normalise line endings
 * text=auto
-
 # KiCad / scripts: text, diffable
 *.kicad_pcb text
 *.kicad_sch text
@@ -12,7 +11,6 @@
 *.gbrjob text
 *.drl text
 *.py text eol=lf
-
 # Binary / large files -> Git LFS
 *.step filter=lfs diff=lfs merge=lfs -text
 *.stp filter=lfs diff=lfs merge=lfs -text

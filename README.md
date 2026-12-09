@@ -1,5 +1,7 @@
 # ESP32 HIL test bench – 10" rack, 1U
 
+![cad](./docs/cad.jpg)
+
 Four ESP32 DevKits side by side in one 1U unit of a 10" rack. Antennas face the front
 front panel (plain PETG, no window needed), USB ports face the back. A small USB hub (UGREEN, 102×30×10 mm) sits
 behind the boards and carries **data only** (flashing/console from the host PC). **Power** comes from a
@@ -8,15 +10,15 @@ the LEDs and – through a switch per slot – the DevKits. A status RGB LED per
 
 ```
  front panel (Y=0)                                                   back
- ┌──────────────────────────────────────────────────────────────────────┐
- │ 4 LED windows                                                         │
- │   light guide ─┐                                                      │
- │ ┌──────────────┴───── main board 214×95 ─────────────┐   ┌─────────┐ │
+ ┌──────────────────────────────────────────────────────────────────────────┐
+ │ 4 LED windows                                                            │
+ │   light guide ─┐                                                         │
+ │ ┌──────────────┴───── main board 214×95 ─────────────────┐   ┌─────────┐ │
  │ │   LED        LED        LED        LED                 │   │ UGREEN  │ │
- │ │ [carrier]  [carrier]  [carrier]  [carrier]           │   │ PSU/hub │ │
- │ │  ESP32-S3 module, LDO, UART, USB-C, I²C/exp. header  │   └─────────┘ │
- │ └──────────────────────────────────────────────────────┘   bracket    │
- └──────────────────────────────────────────────────────────────────────┘
+ │ │ [carrier]  [carrier]  [carrier]  [carrier]             │   │ PSU/hub │ │
+ │ │ ESP32-S3 module, LDO, UART, USB-C, I²C/exp. header     │   └─────────┘ │
+ │ └────────────────────────────────────────────────────────┘     bracket   │
+ └──────────────────────────────────────────────────────────────────────────┘
 ```
 
 ## Layout of the repository
