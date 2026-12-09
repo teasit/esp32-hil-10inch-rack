@@ -58,10 +58,11 @@ DCJ_AXIS_H = 6.5                          # barrel axis above the PCB top
 DCJ_CLR = 0.3                             # panel cut-out clearance per side
 RIB_END_KICAD = 80.0                      # ribs end before the rear strip (SWD/UART header pins)
 RIB_X_KICAD = GAP_X_KICAD
-# ---- aux bosses behind the main PCB: per carrier 2 diagonal M3 heat-set-insert bosses for an auxiliary
-# PCB / sensor bracket wired to the carrier breakout. Left boss front, right boss back (front view).
-AUX_BOSS_DX = 47.0                        # X distance of a pair = carrier width
-AUX_BOSS_Y = (112.0, 146.0)               # rack Y: behind the cross rib (103..105), before the hub bracket (~153)
+# ---- aux bosses behind the main PCB: 4 M3 heat-set-insert bosses on a 5 mm grid (210 x 35 mm rectangle) at the
+# tray side walls for one large bracket that carries auxiliary PCBs / sensor brackets (wired to the carrier
+# breakouts). Outer corners only: the middle stays free for the DevKit USB cables.
+AUX_BOSS_SPAN_X = 210.0                   # centred on the panel -> X 22 / 232 (bosses merge into the side walls)
+AUX_BOSS_Y = (112.0, 147.0)               # rack Y: behind the cross rib (103..105); 35 mm apart
 
 # ---- carrier PCB stack
 STANDOFF_H = 11.0          # female socket 8.5 + male header plastic 2.5

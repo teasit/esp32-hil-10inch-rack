@@ -2,8 +2,8 @@
 
 Builds, in the rack frame of hil_params.py:
   RackFrame   front panel + tray (one print), 4 round LED light windows,
-              bosses with heat-set-insert holes for the main PCB and (behind it, 2 per slot)
-              for auxiliary PCBs / sensor brackets, ribs, gussets,
+              bosses with heat-set-insert holes for the main PCB and (behind it, 4 at the
+              side walls) for an auxiliary-PCB / sensor bracket, ribs, gussets,
               countersunk holes for the PSU bracket
   LightGuide  transparent light pipes, LED -> 45 deg mirror -> round nose flush with the panel front, snap legs
               into the main PCB slots (one part for all LEDs)
@@ -141,8 +141,8 @@ def rack_frame():
 
 
 def aux_bosses():
-    """2 diagonal bosses per slot between the main PCB and the USB hub (left/front, right/back)"""
-    return [(x + s * P.AUX_BOSS_DX / 2, P.AUX_BOSS_Y[0 if s < 0 else 1]) for x in P.LED_X for s in (-1, 1)]
+    """4 bosses (5 mm grid rectangle) at the side walls between the main PCB and the USB hub"""
+    return [(P.PANEL_W / 2 + s * P.AUX_BOSS_SPAN_X / 2, y) for s in (-1, 1) for y in P.AUX_BOSS_Y]
 
 
 # --------------------------------------------------------------- light guide
