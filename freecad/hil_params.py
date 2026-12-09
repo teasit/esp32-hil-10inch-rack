@@ -58,6 +58,10 @@ DCJ_AXIS_H = 6.5                          # barrel axis above the PCB top
 DCJ_CLR = 0.3                             # panel cut-out clearance per side
 RIB_END_KICAD = 80.0                      # ribs end before the rear strip (SWD/UART header pins)
 RIB_X_KICAD = GAP_X_KICAD
+# ---- aux bosses behind the main PCB: per carrier 2 diagonal M3 heat-set-insert bosses for an auxiliary
+# PCB / sensor bracket wired to the carrier breakout. Left boss front, right boss back (front view).
+AUX_BOSS_DX = 47.0                        # X distance of a pair = carrier width
+AUX_BOSS_Y = (112.0, 146.0)               # rack Y: behind the cross rib (103..105), before the hub bracket (~153)
 
 # ---- carrier PCB stack
 STANDOFF_H = 11.0          # female socket 8.5 + male header plastic 2.5
@@ -78,7 +82,8 @@ LED_TOP_Z = MAIN_Z0 + PCB_T + LED_H                         # 10.2
 
 # ---- light guide (transparent PETG / clear resin)
 LG_W = 5.0                 # light pipe cross-section
-LG_Y_FRONT = PANEL_T + 0.3 # pipe ends 0.3 mm behind the panel
+LG_Y_FRONT = PANEL_T + 0.3 # square pipe ends 0.3 mm behind the panel (shoulder = assembly stop)
+LG_NOSE_D = LG_W           # round nose from there through the panel, flush with the front face (Y=0)
 LG_Z0 = 14.0               # horizontal pipe bottom
 LG_Z1 = 19.0               # pipe top (carrier bottom is at 19.6)
 LG_GAP = 0.2               # air gap above the LED
@@ -88,7 +93,7 @@ LG_HOOK = 0.5              # snap hook overhang below the PCB
 
 # ---- panel openings
 GUSSET_H = PANEL_H - 4.0                               # side gussets panel <-> tray
-LED_HOLE = LG_W + 0.4                                  # square light window per slot
+LED_HOLE = LG_NOSE_D + 0.4                             # round light window per slot (diameter)
 
 # ---- USB power hub / PSU (UGREEN, 102 x 30 x 10, ports on a long thin face)
 PSU_L, PSU_D, PSU_H = 102.0, 30.0, 10.0

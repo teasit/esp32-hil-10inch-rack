@@ -1,10 +1,11 @@
 """ESP32 HIL 10" 1U rack unit: printable parts + assembly (FreeCAD).
 
 Builds, in the rack frame of hil_params.py:
-  RackFrame   front panel + tray (one print), antenna window, 5 LED light windows,
-              bosses with heat-set-insert holes for the main PCB, ribs, gussets,
+  RackFrame   front panel + tray (one print), 4 round LED light windows,
+              bosses with heat-set-insert holes for the main PCB and (behind it, 2 per slot)
+              for auxiliary PCBs / sensor brackets, ribs, gussets,
               countersunk holes for the PSU bracket
-  LightGuide  transparent light pipes, LED -> 45 deg mirror -> panel, snap legs
+  LightGuide  transparent light pipes, LED -> 45 deg mirror -> round nose flush with the panel front, snap legs
               into the main PCB slots (one part for all LEDs)
   PSUBracket  cradle for the UGREEN USB hub/PSU (102 x 30 x 10), screwed to the tray
   PSU_dummy   envelope of the UGREEN device (visualisation only)
@@ -111,6 +112,7 @@ def rack_frame():
                      P.rack_y(P.MAIN_H) + 2 + P.RIB_W, zb))
     # bosses for the main PCB
     bosses = [(P.rack_x(x), P.rack_y(y)) for x, y in P.TRAY_HOLES_KICAD]
+    bosses += aux_bosses()
     for x, y in bosses:
         parts.append(cyl_z(x, y, P.FLOOR_T - 0.01, P.MAIN_Z0, P.BOSS_D))
     frame = fuse(parts)
@@ -122,8 +124,7 @@ def rack_frame():
                               -1, T + 1, P.RACK_HOLE_D))
     zc = (P.LG_Z0 + P.LG_Z1) / 2
     for x in P.LED_X:                                     # light windows
-        s = P.LED_HOLE
-        cuts.append(box(x - s / 2, -1, zc - s / 2, x + s / 2, T + 1, zc + s / 2))
+        cuts.append(cyl_y(x, zc, -1, T + 1, P.LED_HOLE))
     jx, jz = rack_x_dcj(), P.MAIN_Z0 + P.PCB_T                 # DC jack cut-out (body + clearance)
     c = P.DCJ_CLR
     cuts.append(box(jx - P.DCJ_W / 2 - c, -1, jz - c, jx + P.DCJ_W / 2 + c, T + 1, jz + P.DCJ_H + c))
@@ -139,6 +140,11 @@ def rack_frame():
     return frame.cut(fuse(cuts)).removeSplitter()
 
 
+def aux_bosses():
+    """2 diagonal bosses per slot between the main PCB and the USB hub (left/front, right/back)"""
+    return [(x + s * P.AUX_BOSS_DX / 2, P.AUX_BOSS_Y[0 if s < 0 else 1]) for x in P.LED_X for s in (-1, 1)]
+
+
 # --------------------------------------------------------------- light guide
 def light_guide():
     w = P.LG_W
@@ -151,7 +157,8 @@ def light_guide():
     for x in P.LED_X:
         col = box(x - w / 2, ys0, z_bot, x + w / 2, ys1, P.LG_Z1)
         rod = box(x - w / 2, P.LG_Y_FRONT, P.LG_Z0, x + w / 2, ys1, P.LG_Z1)
-        pipe = col.fuse(rod)
+        nose = cyl_y(x, (P.LG_Z0 + P.LG_Z1) / 2, 0, P.LG_Y_FRONT + 0.01, P.LG_NOSE_D)   # through the panel
+        pipe = col.fuse(rod).fuse(nose)
         # 45 deg TIR mirror: remove the back-top corner above the plane through
         # (y=ys1, z=LG_Z0) and (y=ys0, z=LG_Z1)
         wedge = prism_yz(x - w, x + w, [(ys1 + 0.01, P.LG_Z0), (ys1 + 0.01, P.LG_Z1 + 1),

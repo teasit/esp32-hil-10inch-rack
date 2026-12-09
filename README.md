@@ -154,10 +154,14 @@ services too – not calling them is a convention, not enforced.)
 ## Mechanics (FreeCAD)
 Coordinates: X across (front view, left = 0), Y into the rack, Z up, panel bottom Z = 0.
 * **RackFrame** – 1U panel (254 × 43.65 × 4, M6 rack holes 236.5 × 31.75),
-  4 light windows, DC-jack cut-out (9.6 × 11.6 mm, front-left), cable-tie slots next to the hub, 3 mm tray with ribs, side walls, gussets, 8 bosses (4 mm) for M3 heat-set inserts. Use low-head M3 screws (≤ 2.5 mm) under the main board for the carrier standoffs.
+  4 round light windows (Ø 5.4 mm), DC-jack cut-out (9.6 × 11.6 mm, front-left), cable-tie slots next to the hub, 3 mm tray with ribs, side walls, gussets, 8 bosses (4 mm) for M3 heat-set inserts under the main board.
+  Behind the main board, per slot 2 diagonal bosses (same style, 47 mm apart in X, Y 112 / 146) for an auxiliary PCB or
+  sensor bracket wired to the carrier breakout (advanced HIL tests). Use low-head M3 screws (≤ 2.5 mm) under the main board for the carrier standoffs.
   Fits a 256 × 256 mm bed (tray flat on the bed).
 * **LightGuide** – one transparent part: per LED a 5 × 5 mm light pipe with a 45° TIR mirror
-  turning the light forward to the panel; split snap legs clip into the PCB cut-outs.
+  turning the light forward; a round Ø 5 mm nose runs through the panel and ends flush with its front face
+  (the square pipe's shoulder stays 0.3 mm behind the panel). Split snap legs clip into the PCB cut-outs.
+  The noses (4.3 mm) and the DC jack reach into the panel: insert main board + light guide front-first, tilted.
   Print in clear PETG/resin, 100 % infill, mirror face without supports.
 * **PSUBracket** – cradle for the UGREEN device with rear lip and two front snap stops, cable
   notch on the left. Fixed with 2 × M3 countersunk screws from below into heat-set inserts.
