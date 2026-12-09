@@ -286,6 +286,20 @@ for uref in (c["uref"] for c in CARRIERS):
         t.SetWidth(FromMM(0.5)); t.SetLayer(pcbnew.F_Cu); t.SetNet(a.GetNet())
         board.Add(t)
 
+# ---------------------------------------------------------------- GND escape of the slot switches
+# GND is not autorouted (pours only). Pin 2 (GND) of the SOT-23-5 AP2171W sits between pins 1 and 3,
+# whose tracks can box it in -> fixed stub + via to the B.Cu pour before routing.
+for n in range(N_SLOTS):
+    pad = next(p for p in fps[f"U{n + 4}"].Pads() if p.GetNumber() == "2")
+    vpos = pad.GetPosition() + mm(-1.45, 0)
+    t = pcbnew.PCB_TRACK(board)
+    t.SetStart(pad.GetPosition()); t.SetEnd(vpos)
+    t.SetWidth(FromMM(0.4)); t.SetLayer(pcbnew.F_Cu); t.SetNet(pad.GetNet())
+    board.Add(t)
+    v = pcbnew.PCB_VIA(board)
+    v.SetPosition(vpos); v.SetWidth(FromMM(0.6)); v.SetDrill(FromMM(0.3)); v.SetNet(pad.GetNet())
+    board.Add(v)
+
 board.Save(str(BOARD))
 print("placed; main board", MAIN_W, "x", MAIN_H)
 for r in ("J101", "J1"):

@@ -50,8 +50,15 @@ ESP32 HIL test bench: 10" rack, **1U**, **4 slots**. Design overview, BOM and pr
 2. `sync_schematic_to_board` (MCP) with `deleteUnusedFootprints`.
 3. `python3 kicad/scripts/place_boards.py` – re-places everything, redraws outlines, re-adds
    board-only footprints (holes, clip slots). **Strips all tracks and zones.**
-4. Split into `kicad/route/` (see README), autoroute each `route/*.kicad_pcb` separately (MCP `autoroute`).
-5. `python3 kicad/scripts/merge_routing.py && python3 kicad/scripts/add_zones.py`
+4. Split into `kicad/route/` (see README), autoroute each `route/*.kicad_pcb` separately (MCP `autoroute`)
+   **with `excludeNets: ["*/GND"]`** – GND is carried by the pours only (otherwise ~30 % of all tracks are
+   redundant GND tracks that chop up the pours). Then, on `route/main_board.kicad_pcb` only (`open_board` first –
+   the MCP session otherwise works on a stale in-memory copy!): `add_gnd_stitching_vias` with
+   `gndNet "/Main board/GND"`, grid + around_refs, spacing 8, then `save_board`. Remove vias it drops under U1
+   (no pour there → `via_dangling`).
+5. `python3 kicad/scripts/merge_routing.py && python3 kicad/scripts/add_zones.py` – `add_zones.py` also stitches
+   pour islands that tracks cut off (union-find over islands, via into a connected island of the other layer).
+   Fixed GND escapes that must exist before routing (AP2171W pin 2 stubs) come from `place_boards.py`.
 6. DRC: `kicad-cli pcb drc --format json ...` – expected leftovers: silk overlaps, `text_height`,
    4× courtyard overlap / NPTH-in-courtyard (carrier M3 holes inside the DevKit footprint – intended).
 7. `python3 kicad/scripts/export_boards.py` → `kicad/export/*.step`, `*-gerbers.zip` (one per board for JLCPCB).
@@ -81,6 +88,7 @@ ESP32 HIL test bench: 10" rack, **1U**, **4 slots**. Design overview, BOM and pr
   footprint, not the schematic) and `pin_not_driven` on EN/CHIP_PU and input-only GPIOs (34–39).
 - **Hidden `power_in` pins in Espressif symbols** (e.g. C3-DevKitM-1) create implicit global nets
   ("5V", "3V3") that override sheet labels; `gen_carrier_sheets.py` turns them passive in the embedded copy.
+- Power netclass clearance is 0.2 mm (= Default; ≤ 24 V). It was 0.25 mm, which GND-excluded routing violated.
 - Expected DRC also: `starved_thermal` on a few carrier GND pads (cosmetic), a few `text_height`
   (0.7 mm B2B header labels).
 - Breakout labels: 1.0 mm text, 2.0 mm from the pad centre (`LABEL_DX`) – closer and the plugged
