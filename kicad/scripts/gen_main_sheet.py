@@ -41,10 +41,20 @@ GPIO_FAULT = "IO35"                           # shared ~FLG of the 4 switches (l
 GPIO_VSENSE = "IO3"                           # ADC1_CH2: input voltage / 11
 GPIO_NC = ["IO45", "IO46", "IO36", "IO37"]
 
-R0805, C0805 = "Resistor_SMD:R_0805_2012Metric", "Capacitor_SMD:C_0805_2012Metric"
-C1206 = "Capacitor_SMD:C_1206_3216Metric"
-SMA = "Diode_SMD:D_SMA"
+# hand-solder variants (longer pads) everywhere - the board is assembled with an iron
+R0805 = "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
+C0805 = "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
+C1206 = "Capacitor_SMD:C_1206_3216Metric_Pad1.33x1.80mm_HandSolder"
+SMA = "Diode_SMD:D_SMA_Handsoldering"
+F1812 = "Fuse:Fuse_1812_4532Metric_Pad1.30x3.40mm_HandSolder"
+SOT235 = "Package_TO_SOT_SMD:SOT-23-5_HandSoldering"
 CP63 = "Capacitor_SMD:CP_Elec_6.3x7.7"
+
+
+def fp_key(fp):
+    """footprint name without the hand-solder suffix (LCSC part is the same)"""
+    fp = re.sub(r"_Pad[\d.]+x[\d.]+mm_HandSolder$", "", fp or "")
+    return re.sub(r"_Hand[Ss]oldering$", "", fp)
 
 
 def old_lcsc():
@@ -57,7 +67,7 @@ def old_lcsc():
         b = t[s:e]
         g = {k: v for k, v in re.findall(r'\(property "(Value|Footprint|LCSC)" "([^"]*)"', b)}
         if g.get("LCSC"):
-            out[(g.get("Value"), g.get("Footprint"))] = g["LCSC"]
+            out[(g.get("Value"), fp_key(g.get("Footprint")))] = g["LCSC"]
     return out
 
 
@@ -80,8 +90,8 @@ def main():
 
     def P(lib_id, ref, value, fp, x, y, nets, **kw):
         props = {}
-        if (value, fp) in lcsc:
-            props["LCSC"] = lcsc[(value, fp)]
+        if (value, fp_key(fp)) in lcsc:
+            props["LCSC"] = lcsc[(value, fp_key(fp))]
         sh.place(lib_id, ref, value, fp, x, y, nets, props=props, **kw)
 
     # ------------------------------------------------------------ slots (top row)
@@ -91,7 +101,7 @@ def main():
           "Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical", bx + 12.7, 53.34,
           {"1": f"V5_S{n}", "2": "GND", "3": f"HB_S{n}", "4": f"AUX_S{n}", "5": f"EN_S{n}", "6": f"BOOT_S{n}"})
         # slot power switch: +5V -> V5_Sn, on by default (EN pull-up), bench can switch it off
-        P("Power_Management:AP2171W", f"U{n + 3}", "AP2171W", "Package_TO_SOT_SMD:SOT-23-5", bx + 38.1, 33.02,
+        P("Power_Management:AP2171W", f"U{n + 3}", "AP2171W", SOT235, bx + 38.1, 33.02,
           {"1": f"V5_S{n}", "2": "GND", "3": "PWR_FAULT", "4": f"PWR_EN{n}", "5": "+5V"})
         P("Device:R", f"R{n + 30}", "100k", R0805, bx + 22.86, 22.86, {"1": "+3V3", "2": f"PWR_EN{n}"})
         P("Device:C", f"C{n + 12}", "10uF", C0805, bx + 58.42, 38.1, {"1": f"V5_S{n}", "2": "GND"})
@@ -120,7 +130,7 @@ def main():
     P("Connector:Barrel_Jack_Switch", "J9", "DC in 9-24V (5.5x2.1, centre +)",
       "Connector_BarrelJack:BarrelJack_CUI_PJ-102AH_Horizontal", 401.32, 40.64,
       {"1": "VIN_RAW", "2": "GND", "3": None})
-    P("Device:Polyfuse", "F1", "PTC 2A hold 30V (1812)", "Fuse:Fuse_1812_4532Metric", 416.56, 33.02,
+    P("Device:Polyfuse", "F1", "PTC 2A hold 30V (1812)", F1812, 416.56, 33.02,
       {"1": "VIN_RAW", "2": "VIN_F"})
     P("Device:D_Schottky", "D1", "SS34 (reverse polarity)", SMA, 429.26, 25.4, {"1": "VIN", "2": "VIN_F"})
     P("Device:D_TVS", "D2", "SMAJ24CA", SMA, 444.5, 40.64, {"1": "VIN", "2": "GND"})
@@ -138,7 +148,7 @@ def main():
     P("Device:R", "R35", "10k", R0805, 459.74, 63.5, {"1": "+3V3", "2": "PWR_FAULT"})
 
     # ------------------------------------------------------------ 3V3 regulator
-    P("Regulator_Linear:AP2112K-3.3", "U2", "AP2112K-3.3", "Package_TO_SOT_SMD:SOT-23-5", 203.2, 152.4,
+    P("Regulator_Linear:AP2112K-3.3", "U2", "AP2112K-3.3", SOT235, 203.2, 152.4,
       {"VIN": "+5V", "EN": "+5V", "GND": "GND", "VOUT": "+3V3"})
     P("Device:C", "C8", "10uF", C0805, 185.42, 162.56, {"1": "+5V", "2": "GND"})
     P("Device:C", "C9", "10uF", C0805, 220.98, 162.56, {"1": "+3V3", "2": "GND"})
@@ -169,7 +179,7 @@ def main():
       {"1": "ESP_IO0", "2": "GND"})
 
     # ------------------------------------------------------------ LED level shifter
-    P("74xGxx:74AHCT1G125", "U3", "74AHCT1G125", "Package_TO_SOT_SMD:SOT-23-5", 289.56, 152.4,
+    P("74xGxx:74AHCT1G125", "U3", "74AHCT1G125", SOT235, 289.56, 152.4,
       {"1": "GND", "2": "LED_DATA_3V3", "3": "GND", "4": "LED_DATA_5V", "5": "+5V"})   # 1 /OE 2 A 4 Y
     P("Device:C", "C10", "100nF", C0805, 309.88, 162.56, {"1": "+5V", "2": "GND"})
     P("Device:R", "R16", "33R", R0805, 320.04, 162.56, {"1": "LED_DATA_5V", "2": "LED_DIN1"})

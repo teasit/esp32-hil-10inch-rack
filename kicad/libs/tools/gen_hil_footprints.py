@@ -141,8 +141,6 @@ def carrier(name, b):
     s += line(xl - 1.6, dy - 1.6, xl - 0.6, dy - 1.6, "F.SilkS")  # pin-1 marks
     s += line(xa - 1.6, dy - 1.6, xa - 0.6, dy - 1.6, "F.SilkS")
     # (no texts above pin 1: that is the board edge for most carriers)
-    s += text("user", "breakout", xl, ylast + 2.6, "F.SilkS", size=0.8, thick=0.13)
-    s += text("user", "breakout", xr, ylast + 2.6, "F.SilkS", size=0.8, thick=0.13)
     x1, y1, x2, y2 = b["outline"]
     s += rect(dx + x1, dy + y1, dx + x2, dy + y2, "F.Fab", 0.1)    # DevKit PCB outline
     s += rect(xl - 1.8, dy - 1.8, xr + 1.8, ylast + 1.8, "F.CrtYd", 0.05)

@@ -52,15 +52,21 @@ ESP32 HIL test bench: 10" rack, **1U**, **4 slots**. Design overview, BOM and pr
    board-only footprints (holes, clip slots). **Strips all tracks and zones.**
 4. Split into `kicad/route/` (see README), autoroute each `route/*.kicad_pcb` separately (MCP `autoroute`)
    **with `excludeNets: ["*/GND"]`** – GND is carried by the pours only (otherwise ~30 % of all tracks are
-   redundant GND tracks that chop up the pours). Then, on `route/main_board.kicad_pcb` only (`open_board` first –
+   redundant GND tracks that chop up the pours). Freerouting's `ignore_net_classes` does **not** do this (it still
+   lays thin GND tracks). **Route with larger clearances than the final rules**, set in `route/*.kicad_pro` only
+   (the split copies the master project): carriers 0.5 mm, main board 0.4 mm (Default/Power). Excluded GND pads
+   only get the class clearance (local pad clearance is ignored for excluded nets), so this is what keeps tracks
+   off GND pads and leaves room for thermal spokes. The master rules stay 0.2 mm. Check with a gap measurement
+   (non-GND track ↔ GND pad) before merging. Then, on `route/main_board.kicad_pcb` only (`open_board` first –
    the MCP session otherwise works on a stale in-memory copy!): `add_gnd_stitching_vias` with
    `gndNet "/Main board/GND"`, grid + around_refs, spacing 8, then `save_board`. Remove vias it drops under U1
    (no pour there → `via_dangling`).
 5. `python3 kicad/scripts/merge_routing.py && python3 kicad/scripts/add_zones.py` – `add_zones.py` also stitches
    pour islands that tracks cut off (union-find over islands, via into a connected island of the other layer).
    Fixed GND escapes that must exist before routing (AP2171W pin 2 stubs) come from `place_boards.py`.
-6. DRC: `kicad-cli pcb drc --format json ...` – expected leftovers: silk overlaps, `text_height`,
-   4× courtyard overlap / NPTH-in-courtyard (carrier M3 holes inside the DevKit footprint – intended).
+6. DRC: `kicad-cli pcb drc --format json ...` – expected leftovers: courtyard overlap / NPTH-in-courtyard
+   (carrier M3 holes inside the DevKit footprint – intended), `silk_edge_clearance` of U1/J6/J9 (overhang the
+   board edge on purpose).
 7. `python3 kicad/scripts/export_boards.py` → `kicad/export/*.step`, `*-gerbers.zip` (one per board for JLCPCB).
 8. FreeCAD: run `freecad/hil_rack.py` **inside the GUI** (MCP `execute_code` with
    `exec(open(...).read(), {"__file__": ..., "__name__": "hil"})`), then `doc.save()`.
@@ -89,8 +95,11 @@ ESP32 HIL test bench: 10" rack, **1U**, **4 slots**. Design overview, BOM and pr
 - **Hidden `power_in` pins in Espressif symbols** (e.g. C3-DevKitM-1) create implicit global nets
   ("5V", "3V3") that override sheet labels; `gen_carrier_sheets.py` turns them passive in the embedded copy.
 - Power netclass clearance is 0.2 mm (= Default; ≤ 24 V). It was 0.25 mm, which GND-excluded routing violated.
-- Expected DRC also: `starved_thermal` on a few carrier GND pads (cosmetic), a few `text_height`
-  (0.7 mm B2B header labels).
+- Silk: minimum text height 0.8 mm (board rule). Reference texts of main-board parts are auto-placed by
+  `place_boards.py` (free spot next to the courtyard: no pad, no other courtyard, no text); SW1/SW2 references
+  sit in the switch centre; DevKit socket references on the carriers are hidden.
+- All passives/diodes/fuse/SOT-23-5 use the KiCad `..._HandSolder`/`_HandSoldering` footprints
+  (`gen_main_sheet.py`; LCSC carry-over ignores the suffix).
 - Breakout labels: 1.0 mm text, 2.0 mm from the pad centre (`LABEL_DX`) – closer and the plugged
   socket body (±1.27 mm) covers them. Carriers are 47 mm wide for that (6.5 mm gap at 53.5 mm pitch).
 - Footprint changes with the same lib ID are **not** pulled in by `sync_schematic_to_board`: strip the

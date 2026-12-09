@@ -152,7 +152,7 @@ for c in CARRIERS:
     for k, line in enumerate(label.split(", ")):     # under the DevKit, between the socket rows
         text(line, C(CAR_CX, 28.0 + 1.6 * k), 0.8)
     text("BT EN AUX HB GND 5V", C(CAR_CX, 59.3), 0.8, pcbnew.B_SilkS)   # seen from the bottom: pin 1 right
-    text("5V GND HB AUX EN BT", C(CAR_CX, 54.6), 0.7)
+    text("5V GND HB AUX EN BT", C(CAR_CX, 54.6), 0.8)
 
 # ---------------------------------------------------------------- main board
 outline(MAIN_O[0], MAIN_O[1], MAIN_O[0] + MAIN_W, MAIN_O[1] + MAIN_H)
@@ -225,7 +225,7 @@ place("J6", M(37.0, MAIN_H - 6.1), rot=0)          # USB4085, mating face flush 
 fps["J6"].SetLocalClearance(FromMM(0.12))          # THT contacts 0.85 mm staggered pitch, 0.15 mm pad gap by design
 place("R17", M(47.5, ry - 1.5), rot=90)            # CC pull-downs
 place("R18", M(50.5, ry - 1.5), rot=90)
-place("R35", M(MCU_X - 13.5, 75.5), rot=90)        # slot power fault pull-up (IO35)
+place("R35", M(MCU_X - 13.5, 74.8), rot=90)        # slot power fault pull-up (IO35)
 
 # DC input: jack J9 in the front corner outside the light guide (rack X 24..33), mouth 0.5 mm behind
 # the panel front face (board edge is 6 mm behind it -> the jack overhangs the edge by 5.5 mm and
@@ -236,7 +236,7 @@ place("J9", M(DCJ_X, -5.5 + 13.75), rot=180)
 place("F1", M(208.0, 62.0), rot=90)                # polyfuse 1812
 place("D1", M(208.0, 70.0), rot=90)                # SS34 reverse polarity
 place("D2", M(204.5, 70.0), rot=90)                # SMAJ24CA TVS
-place("C19", M(204.5, 64.0), rot=90)               # 10uF 50V 1206
+place("C19", M(204.5, 63.0), rot=90)               # 10uF 50V 1206
 place("R36", M(204.0, 57.5), rot=0)                # VIN sense divider -> IO3
 place("R37", M(204.0, 55.0), rot=0)
 place("C17", M(208.5, 55.0), rot=0)
@@ -246,17 +246,17 @@ place("U8", M(186.0, 87.3), rot=90)                # TSR3-2450N SIP-3, ~10 mm ta
 place("C20", M(178.3, 88.0), rot=90)
 place("C21", M(200.5, 92.5), rot=0)
 
-text("ESP32 HIL rack - main board", M(196.0, 76.0), 1.2, bold=True)
-text("bench MCU: ESP32-S3-WROOM-1-N8", M(196.0, 78.5), 0.8)
+text("ESP32 HIL rack - main board", M(163.0, 93.4), 1.2, bold=True)          # strip below SW1/SW2
+text("bench MCU: ESP32-S3-WROOM-1-N8", M(163.0, 93.4), 1.0, pcbnew.B_SilkS)
 text("DC IN 9-24V", M(DCJ_X, 11.0), 1.0, bold=True)
 text("centre +", M(DCJ_X, 12.6), 0.8)
-text("solder EPAD from the back", M(MCU_X, 75.6), 0.7, pcbnew.B_SilkS)
+text("solder EPAD from the back", M(MCU_X, 75.6), 0.8, pcbnew.B_SilkS)
 text("EN", M(159.75, 83.6), 0.9)
 text("BOOT", M(171.25, 83.6), 0.9)
 text("UART", M(68.5, 87.0), 0.9)
-text("TX RX GND", M(68.5, 93.6), 0.7)
-text("3V3 GND SDA SCL 47 48", M(82.35, 93.6), 0.7)
-text("USB-C (flash / debug)", M(40.0, 85.6), 0.9)
+text("TX RX GND", M(68.5, 93.6), 0.8)
+text("3V3 GND SDA SCL 47 48", M(82.35, 93.6), 0.8)
+text("USB-C (flash / debug)", M(38.5, 85.6), 0.8)
 
 
 # ---------------------------------------------------------------- tidy fields
@@ -271,6 +271,106 @@ for ref, dy in (("U1", -11.0), ("U2", -2.6), ("U3", 2.6)):
     f.Value().SetPosition(f.GetPosition() + mm(0, -dy))
     f.Value().SetLayer(pcbnew.F_Fab)
     f.Value().SetTextAngleDegrees(0)
+
+# carriers: the DevKit socket reference sits on the B2B header pins - the board has its own title
+for c in CARRIERS:
+    fps[c["uref"]].Reference().SetVisible(False)
+
+# switches: reference in the middle of the footprint (EN / BOOT texts sit above it)
+for ref in ("SW1", "SW2"):
+    f = fps[ref]
+    pads = list(f.Pads())
+    cx = sum(p.GetPosition().x for p in pads) // len(pads)
+    cy = sum(p.GetPosition().y for p in pads) // len(pads)
+    f.Reference().SetPosition(pcbnew.VECTOR2I(cx, cy))
+    f.Reference().SetTextAngleDegrees(0)
+
+# small parts: reference next to the part where it covers no pad, no other part and no text
+REF_SIZE = 0.8
+MAIN_BOX = pcbnew.BOX2I(mm(MAIN_O[0] + 0.5, MAIN_O[1] + 0.5), mm(MAIN_W - 1.0, MAIN_H - 1.0))
+FIXED_REFS = {"U1", "SW1", "SW2"}
+
+
+def bbox_of(item, grow=0.0):
+    b = item.GetBoundingBox()
+    b.Inflate(FromMM(grow))
+    return b
+
+
+main_fps = [f for f in fps.values() if MAIN_BOX.Contains(f.GetPosition()) and not f.IsBoardOnly()]
+pad_boxes = [bbox_of(p, 0.2) for f in main_fps for p in f.Pads()]
+crt, crt_poly = {}, {}
+for f in main_fps:
+    f.BuildCourtyardCaches()
+    poly = f.GetCourtyard(pcbnew.F_CrtYd)
+    if poly.OutlineCount():
+        crt[f.GetReference()], crt_poly[f.GetReference()] = poly.BBox(), poly
+    else:
+        crt[f.GetReference()] = bbox_of(f)
+
+
+def hits_courtyard(box, ref):
+    """box overlaps the real courtyard polygon (bbox is far too big for U1 with its antenna wings)"""
+    if not box.Intersects(crt[ref]):
+        return False
+    poly = crt_poly.get(ref)
+    if poly is None:
+        return True
+    corners = [box.GetOrigin(), box.GetEnd(), box.Centre(),
+               pcbnew.VECTOR2I(box.GetRight(), box.GetTop()), pcbnew.VECTOR2I(box.GetLeft(), box.GetBottom())]
+    if any(poly.Contains(c) for c in corners):
+        return True
+    for i in range(poly.OutlineCount()):
+        o = poly.Outline(i)
+        if any(box.Contains(o.CPoint(k)) for k in range(o.PointCount())):
+            return True
+    return False
+
+
+taken = [bbox_of(t, 0.15) for t in board.GetDrawings() if isinstance(t, pcbnew.PCB_TEXT)
+         and t.GetLayer() == pcbnew.F_SilkS]
+taken += [bbox_of(fps[r].Reference(), 0.15) for r in FIXED_REFS]
+
+
+def free(box, own):
+    if not MAIN_BOX.Contains(box.GetOrigin()) or not MAIN_BOX.Contains(box.GetEnd()):
+        return False
+    if any(box.Intersects(b) for b in pad_boxes) or any(box.Intersects(b) for b in taken):
+        return False
+    return not any(hits_courtyard(box, r) for r in crt if r != own)
+
+
+unplaced = []
+for f in sorted(main_fps, key=lambda f: f.GetReference()):
+    ref = f.GetReference()
+    if ref in FIXED_REFS or not f.Reference().IsVisible() or f.IsFlipped():
+        continue
+    t = f.Reference()
+    t.SetTextSize(mm(REF_SIZE, REF_SIZE)); t.SetTextThickness(FromMM(REF_SIZE * 0.15))
+    t.SetKeepUpright(True)
+    cb = crt[ref]
+    c = cb.Centre()
+    t.SetTextAngleDegrees(0)
+    t.SetPosition(c)
+    hb = bbox_of(t)                       # text box incl. line spacing (~1.7 x font size)
+    half_h = hb.GetHeight() // 2
+    g = FromMM(0.15)
+    cands = []
+    for shift in (0.0, 0.8, -0.8, 1.6, -1.6, 2.4, -2.4):
+        sh = FromMM(shift)
+        cands += [(pcbnew.VECTOR2I(c.x + sh, cb.GetTop() - g - half_h), 0),       # above
+                  (pcbnew.VECTOR2I(c.x + sh, cb.GetBottom() + g + half_h), 0),    # below
+                  (pcbnew.VECTOR2I(cb.GetLeft() - g - half_h, c.y + sh), 90),     # left (rotated)
+                  (pcbnew.VECTOR2I(cb.GetRight() + g + half_h, c.y + sh), 90)]    # right (rotated)
+    for pos, ang in cands:
+        t.SetTextAngleDegrees(ang)
+        t.SetPosition(pos)
+        if free(bbox_of(t, 0.05), ref):
+            taken.append(bbox_of(t, 0.15))
+            break
+    else:
+        unplaced.append(ref)
+print("reference texts without a free spot:", unplaced)
 
 # ---------------------------------------------------------------- carrier breakout tracks
 # DevKit socket pad <-> breakout pad (same number) : straight track on F.Cu
@@ -291,7 +391,7 @@ for uref in (c["uref"] for c in CARRIERS):
 # whose tracks can box it in -> fixed stub + via to the B.Cu pour before routing.
 for n in range(N_SLOTS):
     pad = next(p for p in fps[f"U{n + 4}"].Pads() if p.GetNumber() == "2")
-    vpos = pad.GetPosition() + mm(-1.45, 0)
+    vpos = pad.GetPosition() + mm(-(ToMM(pad.GetSize().x) / 2 + 0.75), 0)   # via 0.45 mm off the pad edge
     t = pcbnew.PCB_TRACK(board)
     t.SetStart(pad.GetPosition()); t.SetEnd(vpos)
     t.SetWidth(FromMM(0.4)); t.SetLayer(pcbnew.F_Cu); t.SetNet(pad.GetNet())
